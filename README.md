@@ -1,0 +1,142 @@
+# math-edifice · 数学理论的大厦
+
+> 把 2026 年两批机器产出的数学成果——**Google DeepMind Formal Papers**（约 24,000 篇已发表论文的 Lean 4 形式化）与 **OpenAI openai/math**（736 篇 AI 新结论 / 376 个结果族）——从「一堆 PDF」重组为一座**可检索、可核验、可依赖**的理论大厦。
+
+每一层都明确回答四个问题：**结论是什么、被谁检查过、依赖哪条公理、能支撑什么算法。**
+
+---
+
+## 规模
+
+| 指标 | 数值 |
+|---|---|
+| DeepMind Formal Papers 形式化成果 | **24,223** 篇 |
+| ↳ 标记 `Refuted Key Results` | 855 篇 |
+| ↳ 依赖 Lean 标准三公理之外的额外公理 | 34 篇 |
+| ↳ 从论文 README 抽取的 Lean 声明映射 | **1,351,143** 条 |
+| OpenAI 稿件 | **736** 篇 / **376** 个结果族 |
+| ↳ 主结果已附 Lean 证明 | 184 篇 |
+| PaperLib 共享库 Lean 模块 | **84,018** 个 |
+
+## 两批语料的性质不同，用法也不同
+
+| 维度 | DeepMind Formal Papers | OpenAI openai/math |
+|---|---|---|
+| 性质 | 把**人类**已发表论文形式化 | AI **新产出**的结论 |
+| 形式化率 | 全部（Lean kernel 校验、无 `sorry`） | 约 25% |
+| 作者是否确认 | `not-contacted`（未联系原作者） | 未确认 |
+| 风险点 | 形式化**命题**可能偏离原意 | 结论本身可能错，且多数未经机器检查 |
+| **可以怎么用** | 作为**可引用的定理库** | 作为**线索与假说来源**，需独立复核 |
+
+---
+
+## 目录结构
+
+```
+edifice/                 大厦本体（自动生成，全部数字可追溯）
+├── 00-总纲.md            规模、结构、使用纪律
+├── 01-公理地基.md        Mathlib → PaperLib → megatheorem → 论文定理的依赖主干
+├── 02-学科版图.md        学科 × 年份矩阵 + 各学科代表成果
+├── 03-结果族全表.md      OpenAI 376 个结果族的完整描述与形式化状态
+├── 04-算法接口.md        每个学科可为算法构思提供的已验证数学工具
+└── 05-可信度分级.md      T1–T5 五级分层与「哪些结论可以直接依赖」
+
+index/                   结构化索引
+├── corpus/              按年份分片（25 个），共 24,957 条记录
+├── corpus.jsonl.gz      整包 gzip（16.6 MB），一次性下载用
+├── families.jsonl       376 个结果族
+├── stats.json           聚合统计
+└── subjects.csv         学科汇总表
+
+upstream/
+└── upstream_manifest.json   44 个上游仓的 commit SHA 锚点与路径计数
+
+pipeline/                全流程可复现脚本
+├── fetch_upstream.py        抓取上游（blobless clone + sparse checkout）
+├── fetch_metadata_retry.py  元数据补拉
+├── build_index.py           统一索引构建
+├── build_edifice.py         大厦文档生成
+├── assemble_repo.py         仓库装配（分片 + manifest）
+└── publish.py               GitHub 发布（REST git-data）
+```
+
+---
+
+## 索引字段说明
+
+`index/corpus/part-<year>.jsonl` 每行一条记录：
+
+| 字段 | 含义 |
+|---|---|
+| `corpus` | `deepmind-formal-papers` 或 `openai-math` |
+| `title` / `authors` / `year` | 论文基本信息 |
+| `arxiv_id` / `arxiv_class` / `subject` / `subject_source` | 分类（`subject_source` 为判定依据：`declared`/`archive`/`keyword`/`kind`） |
+| `axioms` | 该结论依赖的公理。出现 `PaperLib.*` 开头条目 ⇒ 依赖**尚未证明**的前提 |
+| `sorry_count` / `sorry_in_definitions` | Lean 占位符计数（上游声明为 0） |
+| `paperlib_rev` | 钉住的 PaperLib release，用于复现与依赖追溯 |
+| `refuted_key_results` | 该篇是否标记了「关键结论被推翻」章节 |
+| `modules` / `declarations` / `overview` | 从论文 README 抽出的模块、Lean 声明名、核心结论条目 |
+| `declarations` 中的标识符 | 可直接在对应 Lean 包里 `grep` 定位 |
+| `upstream` | 回到上游仓的链接（Apache-2.0 / CC-BY） |
+| `lean_formalized` / `note` / `withdrawn` | 仅 OpenAI 语料：是否形式化、版本备注、是否撤回 |
+
+---
+
+## 使用示例
+
+```bash
+# 取 2026 年的全部形式化成果
+python -c "import json;[print(json.dumps(r,ensure_ascii=False)) for r in map(json.loads,open('index/corpus/part-2026.jsonl',encoding='utf-8'))]"
+
+# 找出所有依赖未证明公理的结论
+python -c "
+import json,glob
+std={'propext','Classical.choice','Quot.sound'}
+for f in glob.glob('index/corpus/part-*.jsonl'):
+    for l in open(f,encoding='utf-8'):
+        r=json.loads(l)
+        extra=[a for a in r.get('axioms') or [] if a not in std]
+        if extra: print(r['title'][:70],'|',extra)
+"
+
+# 查某个定理的 Lean 声明
+grep -r "your_declaration_name" index/corpus/ | head
+```
+
+---
+
+## 复现
+
+```bash
+git clone --depth 1 https://github.com/<owner>/math-edifice.git
+cd math-edifice
+python pipeline/fetch_upstream.py --stage trees      # 44 个上游仓的 blobless clone
+python pipeline/fetch_upstream.py --stage metadata   # 拉取元数据 blob
+python pipeline/build_index.py                       # 生成 index/
+python pipeline/build_edifice.py                     # 生成 edifice/
+python pipeline/assemble_repo.py                     # 装配仓库
+```
+
+抓取策略与本机网络实测结论见 `pipeline/fetch_upstream.py` 顶部注释：
+**blobless clone + sparse checkout 是本机唯一可靠的大批量传输方式**；codeload tarball 不支持 Range 续传，断点续传会静默产出截断文件。
+
+---
+
+## 授权与引用
+
+- 本仓库的**索引、统计与文档**由 `pipeline/` 生成，采用 Apache-2.0。
+- **上游论文与形式化代码的版权归各自作者/机构**：DeepMind Formal Papers 为 Apache-2.0 且仅收录许可宽松（CC BY / CC0 / MIT / Apache）作品，OpenAI openai/math 为 Apache-2.0。本仓库**只存元数据与索引，不再分发论文正文**；需要原文请走上游链接。
+- 所有条目均标记 `author_endorsement: not-contacted`：**未经原作者确认**，引用时请说明这一点。
+
+---
+
+## 使用纪律（重要）
+
+1. **先读 `edifice/05-可信度分级.md` 再引用任何结论。**
+2. DeepMind 的 Lean 证明只保证「从公理出发逻辑成立」，**不保证**形式化命题等于作者原意；`Formalization Notes` 是差异清单，**不是指控**。
+3. OpenAI 736 篇中只有约四分之一能被机器检查，其余必须人工审读。
+4. `axioms` 里出现 `PaperLib.*` 公理的结论，不能当作无条件定理使用。
+
+---
+
+*Built 2026-12-07 · 上游快照锚点见 `upstream/upstream_manifest.json`*

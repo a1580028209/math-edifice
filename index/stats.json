@@ -1,0 +1,230 @@
+{
+  "generated_at": "2026-12-07T01:15:21",
+  "deepmind": {
+    "works": 24223,
+    "refuted_key_results": 861,
+    "with_extra_axioms": 34,
+    "by_subject": {
+      "Unclassified": 4288,
+      "Combinatorics": 2607,
+      "Information Theory": 1403,
+      "Numerical Analysis": 1394,
+      "Machine Learning": 1333,
+      "Analysis": 1080,
+      "Number Theory": 1073,
+      "Discrete Mathematics": 1013,
+      "Optimization and Algorithms": 1007,
+      "Mathematical Physics": 879,
+      "Probability": 805,
+      "Statistics": 733,
+      "Functional Analysis": 714,
+      "Quantum Physics": 614,
+      "Algorithms and Data Structures": 475,
+      "Commutative Algebra": 434,
+      "Rings and Algebras": 419,
+      "General Mathematics": 410,
+      "Logic": 334,
+      "Computational Complexity": 309,
+      "Cryptography": 264,
+      "Group Theory": 248,
+      "Complex Geometry": 213,
+      "Probability and Statistics": 205,
+      "Differential Geometry": 205,
+      "General Topology": 198,
+      "Metric Geometry": 196,
+      "Geometry": 184,
+      "Algebraic Geometry": 178,
+      "History and Overview": 168,
+      "Algebraic Topology": 160,
+      "Signal Processing": 145,
+      "Logic and Foundations": 105,
+      "Category Theory": 88,
+      "Representation Theory": 81,
+      "Geometric Topology": 60,
+      "Spectral Theory": 52,
+      "Social and Behavioral Sciences": 40,
+      "Quantum Algebra": 25,
+      "Computational Linguistics": 24,
+      "Computational Physics": 21,
+      "Neural and Cognitive Science": 15,
+      "Symplectic Geometry": 9,
+      "Journal Literature (unclassified)": 6,
+      "Software Engineering": 4,
+      "K-Theory and Homology": 3,
+      "Computer Science": 1,
+      "Mathematics (unclassified)": 1
+    },
+    "by_year": {
+      "2002": 1,
+      "2004": 2,
+      "2005": 2,
+      "2006": 2,
+      "2007": 3,
+      "2008": 40,
+      "2009": 58,
+      "2010": 68,
+      "2011": 59,
+      "2012": 94,
+      "2013": 106,
+      "2014": 120,
+      "2015": 138,
+      "2016": 117,
+      "2017": 142,
+      "2018": 210,
+      "2019": 298,
+      "2020": 676,
+      "2021": 2601,
+      "2022": 3018,
+      "2023": 3591,
+      "2024": 3671,
+      "2025": 4157,
+      "2026": 5049
+    },
+    "axiom_frequency": {
+      "propext": 24223,
+      "Quot.sound": 24223,
+      "Classical.choice": 24218,
+      "PaperLib.NumberField.matveev_reducedDegree_linearForm_log": 4,
+      "PaperLib.RiemannZeta.re_eq_half_of_eq_zero": 3,
+      "SimpleGraph.IsBipartite.exists_isMatching_isVertexCover": 2,
+      "PaperLib.Nat.dusart_exists_prime_Icc": 2,
+      "Nat.mihailescu_catalan": 2,
+      "EuclideanGeometry.ou_taylor_pinned_tree_positive_measure": 1,
+      "PaperLib.FiniteFieldIncidence.murphy_petridis_pham_rudnev_stevens_nonzeroIsoscelesTriples": 1,
+      "PlanarDistance.murphy_isoscelesTriples_arbitrary_field": 1,
+      "PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff": 1,
+      "PaperLib.MultidimYoungDiagram.koutschanKauersZeilberger_qTSPP": 1,
+      "PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero": 1,
+      "PaperLib.PatlakKellerSegel.wei_twod_pks_dichotomy": 1,
+      "PaperLib.BlockDesign.exists_threshold_isTGDD_fin": 1,
+      "PaperLib.MvPolynomial.not_mem_tameSubgroup_of_weightInitialForm": 1,
+      "PaperLib.SimpleGraph.exists_subgraph_degree_modEq_of_isEdgeConnected": 1,
+      "TopologicalSpace.exists_circleOfPseudoArcs": 1,
+      "PaperLib.AlgebraicGeometry.AbelianVariety.mazur_torsion": 1,
+      "PaperLib.MeasureTheory.kmrr_exists_folner_progressive_system": 1,
+      "PaperLib.SymbolicDynamics.Substitution.bargeDiamond_hasPureDiscreteSpectrum_of_card_eq_two": 1,
+      "PaperLib.SymbolicDynamics.Substitution.hollanderSolomyak_hasPureDiscreteSpectrum_iff_terminatesWithCoincidence": 1,
+      "RingTheory.MatrixFactorization.baranovskyPecharich_ionov_crepant_orbifold_equivalence": 1,
+      "Subgroup.isSolvable_of_forall_mem_isConj_mul": 1,
+      "LehmerSequence.biluHanrotVoutier_ge_five": 1,
+      "PaperLib.EuclideanSpace.exists_kovalev_circle_extension": 1,
+      "PaperLib.EuclideanSpace.exists_kovalev_line_extension": 1,
+      "SimpleGraph.IsWagnerPlanar.exists_partition_isTriangleForest": 1,
+      "ProbabilityTheory.ikeda_watanabe_divForm_diffusion_realization": 1,
+      "ProbabilityTheory.kent_divForm_transition_density": 1,
+      "Nat.exists_infinite_pair_e2Set_of_admissible_triple": 1,
+      "Dynamics.DiscreteTime.exists_state_forwardFlatRepresentation_of_algorithmSequence": 1,
+      "Group.satisfiesSubquadraticMinimalIndex_of_isNonabelianSimple": 1,
+      "RandomMultiplicative.harper_almost_sure_large_fluctuations": 1
+    }
+  },
+  "openai": {
+    "manuscripts": 734,
+    "families": 376,
+    "lean_formalized": 184,
+    "withdrawn_or_revised": 0
+  },
+  "paperlib": {
+    "areas": {
+      "Algebra": {
+        "files": 3339
+      },
+      "AlgebraicGeometry": {
+        "files": 3149
+      },
+      "AlgebraicTopology": {
+        "files": 1242
+      },
+      "Analysis": {
+        "files": 18940
+      },
+      "CategoryTheory": {
+        "files": 1218
+      },
+      "Combinatorics": {
+        "files": 8534
+      },
+      "Computability": {
+        "files": 1519
+      },
+      "Condensed": {
+        "files": 45
+      },
+      "Data": {
+        "files": 201
+      },
+      "Dynamics": {
+        "files": 2772
+      },
+      "FieldTheory": {
+        "files": 421
+      },
+      "Geometry": {
+        "files": 5075
+      },
+      "GroupTheory": {
+        "files": 2278
+      },
+      "InformationTheory": {
+        "files": 1787
+      },
+      "KnotTheory": {
+        "files": 406
+      },
+      "LinearAlgebra": {
+        "files": 1902
+      },
+      "Logic": {
+        "files": 630
+      },
+      "LowDimTopology": {
+        "files": 162
+      },
+      "MeasureTheory": {
+        "files": 1173
+      },
+      "Meta": {
+        "files": 13
+      },
+      "ModelTheory": {
+        "files": 670
+      },
+      "NumberTheory": {
+        "files": 6520
+      },
+      "NumericalAnalysis": {
+        "files": 2218
+      },
+      "Optimization": {
+        "files": 3446
+      },
+      "Order": {
+        "files": 858
+      },
+      "Probability": {
+        "files": 7806
+      },
+      "RepresentationTheory": {
+        "files": 1571
+      },
+      "RingTheory": {
+        "files": 2262
+      },
+      "Root": {
+        "files": 1
+      },
+      "SetTheory": {
+        "files": 591
+      },
+      "Statistics": {
+        "files": 1227
+      },
+      "Topology": {
+        "files": 2042
+      }
+    },
+    "lean_files_total": 84018,
+    "lean_files_materialized": 0,
+    "declaration_counts": {}
+  }
+}

@@ -1,0 +1,398 @@
+{
+  "fp-1500s": {
+    "upstream_repo": "google-deepmind/formal-papers-1500s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1500s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1500s",
+    "commit_sha": "5f4019cf7f06e07d0e38927cfe33224007303609",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1600s": {
+    "upstream_repo": "google-deepmind/formal-papers-1600s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1600s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1600s",
+    "commit_sha": "e4914a67a08c5549d9369adb833c080bb5254a54",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1700s": {
+    "upstream_repo": "google-deepmind/formal-papers-1700s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1700s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1700s",
+    "commit_sha": "9ae02bc8ec9f8d2bc70dc7c34850431b04e9556e",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1800s": {
+    "upstream_repo": "google-deepmind/formal-papers-1800s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1800s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1800s",
+    "commit_sha": "9e7cb91699bc8fab1a8516df2c8caac987a45646",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1900s": {
+    "upstream_repo": "google-deepmind/formal-papers-1900s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1900s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1900s",
+    "commit_sha": "bc7e5f268bc987162fc1a246bff1df62cbc13bff",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1910s": {
+    "upstream_repo": "google-deepmind/formal-papers-1910s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1910s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1910s",
+    "commit_sha": "7ab63fc01f6e8d9f10e82db34afe1778a95c91f4",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1920s": {
+    "upstream_repo": "google-deepmind/formal-papers-1920s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1920s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1920s",
+    "commit_sha": "bfae6f948371084e1c0bf5704f320b8baf34e77d",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1930s": {
+    "upstream_repo": "google-deepmind/formal-papers-1930s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1930s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1930s",
+    "commit_sha": "3c706d19d8ab843d030ec670a34a06f287f3076e",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1940s": {
+    "upstream_repo": "google-deepmind/formal-papers-1940s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1940s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1940s",
+    "commit_sha": "cf1706329b7aef23b345dfe666debc497334395b",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1950s": {
+    "upstream_repo": "google-deepmind/formal-papers-1950s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1950s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1950s",
+    "commit_sha": "eca298b4bc7a3598bbee4deab6ed5d87909b7983",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1960s": {
+    "upstream_repo": "google-deepmind/formal-papers-1960s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1960s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1960s",
+    "commit_sha": "914ceec4b16feebaab216c619cc5ff3fc427b38d",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1970s": {
+    "upstream_repo": "google-deepmind/formal-papers-1970s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1970s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1970s",
+    "commit_sha": "19d92be03a9fc6884358af7f7f80da8dcc55c3ea",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1980s": {
+    "upstream_repo": "google-deepmind/formal-papers-1980s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1980s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1980s",
+    "commit_sha": "36356ce3944ecae71a2104d3ab245359d5ed72d9",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-1990s": {
+    "upstream_repo": "google-deepmind/formal-papers-1990s",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-1990s.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-1990s",
+    "commit_sha": "07c4e5973417b94c8372aeaea8c6edc5f6c7639f",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2000": {
+    "upstream_repo": "google-deepmind/formal-papers-2000",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2000.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2000",
+    "commit_sha": "44bf883b44e649c53e7f73eced3e94ff70a9fc03",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2001": {
+    "upstream_repo": "google-deepmind/formal-papers-2001",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2001.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2001",
+    "commit_sha": "e55294a186e5afe244800b1dc0d8bc1132d6776a",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2002": {
+    "upstream_repo": "google-deepmind/formal-papers-2002",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2002.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2002",
+    "commit_sha": "2f886894fb0cf8ebe6ea6a7b4349d87912452739",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2003": {
+    "upstream_repo": "google-deepmind/formal-papers-2003",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2003.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2003",
+    "commit_sha": "e9198a61ed03a4a3594242fd3f5ba4967d96b92c",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2004": {
+    "upstream_repo": "google-deepmind/formal-papers-2004",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2004.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2004",
+    "commit_sha": "7e49e8b85c697f4a34af3ca8995153abd9ec0f49",
+    "tree_paths": 29,
+    "formalization_yaml_count": 2,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2005": {
+    "upstream_repo": "google-deepmind/formal-papers-2005",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2005.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2005",
+    "commit_sha": "652a0aa3789797ea6e9a5fe0b15efe837a1cb026",
+    "tree_paths": 30,
+    "formalization_yaml_count": 2,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2006": {
+    "upstream_repo": "google-deepmind/formal-papers-2006",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2006.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2006",
+    "commit_sha": "757af3fad4131864cc573886de10914df312bbda",
+    "tree_paths": 32,
+    "formalization_yaml_count": 2,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2007": {
+    "upstream_repo": "google-deepmind/formal-papers-2007",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2007.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2007",
+    "commit_sha": "e2df9586ada391360da4a14ac17f3db7b861f13e",
+    "tree_paths": 43,
+    "formalization_yaml_count": 3,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2008": {
+    "upstream_repo": "google-deepmind/formal-papers-2008",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2008.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2008",
+    "commit_sha": "4fc84c721b16b72baf1b95ec21ca67e2552ea172",
+    "tree_paths": 542,
+    "formalization_yaml_count": 40,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2009": {
+    "upstream_repo": "google-deepmind/formal-papers-2009",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2009.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2009",
+    "commit_sha": "bcb57cd34b4f399618becc092ba83e2f6dbaae90",
+    "tree_paths": 818,
+    "formalization_yaml_count": 58,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2010": {
+    "upstream_repo": "google-deepmind/formal-papers-2010",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2010.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2010",
+    "commit_sha": "56fba13b9acc9fe727cf3aaa522457d8fb2443b9",
+    "tree_paths": 1025,
+    "formalization_yaml_count": 69,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2011": {
+    "upstream_repo": "google-deepmind/formal-papers-2011",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2011.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2011",
+    "commit_sha": "8dda4afad23158b5259c27e518cf2df4a009a6ec",
+    "tree_paths": 798,
+    "formalization_yaml_count": 58,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2012": {
+    "upstream_repo": "google-deepmind/formal-papers-2012",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2012.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2012",
+    "commit_sha": "461b7b4b0b95e445971f44a163234b76a6971469",
+    "tree_paths": 1249,
+    "formalization_yaml_count": 96,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2013": {
+    "upstream_repo": "google-deepmind/formal-papers-2013",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2013.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2013",
+    "commit_sha": "445f0a3dcd06f6a6a963f67390869b7ac715da9c",
+    "tree_paths": 1336,
+    "formalization_yaml_count": 106,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2014": {
+    "upstream_repo": "google-deepmind/formal-papers-2014",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2014.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2014",
+    "commit_sha": "db5bd9fc43e7b73a6426767200dfe91808db7cd9",
+    "tree_paths": 1678,
+    "formalization_yaml_count": 120,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2015": {
+    "upstream_repo": "google-deepmind/formal-papers-2015",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2015.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2015",
+    "commit_sha": "5414cd47809f68fb6ca4b599741e5938e538690a",
+    "tree_paths": 1923,
+    "formalization_yaml_count": 138,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2016": {
+    "upstream_repo": "google-deepmind/formal-papers-2016",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2016.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2016",
+    "commit_sha": "a985128a1358a6d21813c6f253a440f4b50a2ca2",
+    "tree_paths": 1614,
+    "formalization_yaml_count": 119,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2017": {
+    "upstream_repo": "google-deepmind/formal-papers-2017",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2017.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2017",
+    "commit_sha": "91fb7332779df66d39a7085ee5040d7ef3d83270",
+    "tree_paths": 1989,
+    "formalization_yaml_count": 142,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2018": {
+    "upstream_repo": "google-deepmind/formal-papers-2018",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2018.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2018",
+    "commit_sha": "dae95069226c034016f1d16cba1571c05c68be11",
+    "tree_paths": 2967,
+    "formalization_yaml_count": 208,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2019": {
+    "upstream_repo": "google-deepmind/formal-papers-2019",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2019.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2019",
+    "commit_sha": "b0c5fd48a9f7f6d586d7c18400de33fe93c580e2",
+    "tree_paths": 4310,
+    "formalization_yaml_count": 300,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2020": {
+    "upstream_repo": "google-deepmind/formal-papers-2020",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2020.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2020",
+    "commit_sha": "65ec228fe262b4e21bd81ad2ed2f1ac1d20befba",
+    "tree_paths": 9643,
+    "formalization_yaml_count": 690,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2021": {
+    "upstream_repo": "google-deepmind/formal-papers-2021",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2021.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2021",
+    "commit_sha": "1f8df356faad6f9d6c359b7b2472c2bdcf3e0710",
+    "tree_paths": 38156,
+    "formalization_yaml_count": 2631,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2022": {
+    "upstream_repo": "google-deepmind/formal-papers-2022",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2022.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2022",
+    "commit_sha": "8ef8ddd10bca6a009e5a7998f493a09ae3fdad75",
+    "tree_paths": 43732,
+    "formalization_yaml_count": 3008,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2023": {
+    "upstream_repo": "google-deepmind/formal-papers-2023",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2023.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2023",
+    "commit_sha": "b3424c5cdc40fc76511b1aa7dc9278f56549bb52",
+    "tree_paths": 51534,
+    "formalization_yaml_count": 3551,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2024": {
+    "upstream_repo": "google-deepmind/formal-papers-2024",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2024.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2024",
+    "commit_sha": "cd973309d7d55f77deddbb646ecc46bae3dbf757",
+    "tree_paths": 57616,
+    "formalization_yaml_count": 3980,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2025": {
+    "upstream_repo": "google-deepmind/formal-papers-2025",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2025.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2025",
+    "commit_sha": "e6720d19c303b72fdea348bdc7aa3445a0a095cf",
+    "tree_paths": 60501,
+    "formalization_yaml_count": 4149,
+    "retrieved": "2026-12-07"
+  },
+  "fp-2026": {
+    "upstream_repo": "google-deepmind/formal-papers-2026",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-2026.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-2026",
+    "commit_sha": "b24c226702faf22c83823434f7d3ac97a725259d",
+    "tree_paths": 68635,
+    "formalization_yaml_count": 4751,
+    "retrieved": "2026-12-07"
+  },
+  "fp-pre1500": {
+    "upstream_repo": "google-deepmind/formal-papers-pre1500",
+    "clone_url": "https://github.com/google-deepmind/formal-papers-pre1500.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers-pre1500",
+    "commit_sha": "48520064b3c9477f8b48c9f2339e28dda90b6e6b",
+    "tree_paths": 5,
+    "formalization_yaml_count": 0,
+    "retrieved": "2026-12-07"
+  },
+  "openai-math": {
+    "upstream_repo": "openai/math",
+    "clone_url": "https://github.com/openai/math.git",
+    "web_url": "https://github.com/openai/math",
+    "commit_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+    "tree_paths": 203624,
+    "formalization_yaml_count": 1,
+    "retrieved": "2026-12-07"
+  },
+  "paperlib": {
+    "upstream_repo": "google-deepmind/formal-papers",
+    "clone_url": "https://github.com/google-deepmind/formal-papers.git",
+    "web_url": "https://github.com/google-deepmind/formal-papers",
+    "commit_sha": "91adefe6461210c45db016e24d90cbff62062886",
+    "tree_paths": 168082,
+    "formalization_yaml_count": 1,
+    "retrieved": "2026-12-07"
+  }
+}

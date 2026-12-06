@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Harvest the two upstream corpora with git blobless clones + sparse checkout.
+
+Transport rationale (measured on this host):
+  * `git clone --depth 1 --filter=blob:none --no-checkout` -> full file tree
+    in seconds, because trees are tiny and need no blob transfer.
+  * `git sparse-checkout set` then materialises only the metadata blobs we
+    actually index (formalization.yaml / README.md / lakefile.toml).
+  * codeload tarballs are NOT resumable here (server ignores Range and
+    re-streams from byte 0, silently truncating the file), and
+    api.github.com is capped at 60 req/h without a token. Both are dead ends.
+
+Usage:
+    python fetch_upstream.py --stage trees
+    python fetch_upstream.py --stage metadata
+    python fetch_upstream.py --stage lean --limit 400
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ARCHIVE = Path(r"E:\数学大厦")
+GIT_DIR = ARCHIVE / "raw" / "git"
+MANIFEST = ARCHIVE / "raw" / "upstream_manifest.json"
+
+PERIODS = [
+    "pre1500", "1500s", "1600s", "1700s", "1800s", "1900s", "1910s",
+    "1920s", "1930s", "1940s", "1950s", "1960s", "1970s", "1980s", "1990s",
+    "2000", "2001", "2002", "2003", "2004", "2005", "2006", "2007",
+    "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015",
+    "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023",
+    "2024", "2025", "2026",
+]
+
+REPOS = [
+    ("google-deepmind/formal-papers", "paperlib"),
+    ("openai/math", "openai-math"),
+] + [
+    (f"google-deepmind/formal-papers-{p}", f"fp-{p}") for p in PERIODS
+]
+
+METADATA_PATTERNS = [
+    "formalization.yaml",
+    "README.md",
+    "lakefile.toml",
+    "lake-manifest.json",
+    "CONTENTS.md",
+    "history.md",
+]
+
+
+def log(msg: str) -> None:
+    line = f"[{time.strftime('%H:%M:%S')}] {msg}"
+    print(line, flush=True)
+
+
+def run(cmd, cwd=None, timeout=1800, check=True):
+    res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+                         errors="replace", timeout=timeout)
+    if check and res.returncode != 0:
+        raise RuntimeError(f"{cmd[:3]} failed: {res.stderr.strip()[:300]}")
+    return res
+
+
+def stage_trees():
+    GIT_DIR.mkdir(parents=True, exist_ok=True)
+    manifest = {}
+    if MANIFEST.exists():
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    for repo, alias in REPOS:
+        dest = GIT_DIR / alias
+        if (dest / ".git").exists():
+            sha = run(["git", "rev-parse", "HEAD"], cwd=dest).stdout.strip()
+            manifest.setdefault(alias, {})["sha"] = sha
+            log(f"SKIP {alias}")
+            continue
+        t0 = time.time()
+        res = run(["git", "clone", "--depth", "1", "--filter=blob:none",
+                   "--no-checkout", "--quiet",
+                   f"https://github.com/{repo}.git", str(dest)], check=False)
+        if res.returncode != 0:
+            log(f"FAIL {alias}: {res.stderr.strip()[:160]}")
+            continue
+        sha = run(["git", "rev-parse", "HEAD"], cwd=dest).stdout.strip()
+        npaths = len(run(["git", "ls-tree", "-r", "--name-only", "HEAD"],
+                         cwd=dest).stdout.splitlines())
+        log(f"OK   {alias}: {npaths} paths in {time.time()-t0:.1f}s sha={sha[:10]}")
+        manifest[alias] = {
+            "repo": repo,
+            "alias": alias,
+            "sha": sha,
+            "paths": npaths,
+            "cloned_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        }
+        MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2),
+                            encoding="utf-8")
+    log(f"TREES DONE: {len(manifest)} repos")
+
+
+def stage_metadata():
+    """Materialise only metadata blobs via sparse checkout."""
+    for repo, alias in REPOS:
+        dest = GIT_DIR / alias
+        if not (dest / ".git").exists():
+            log(f"SKIP {alias} (no tree)")
+            continue
+        t0 = time.time()
+        run(["git", "sparse-checkout", "init", "--no-cone"], cwd=dest, check=False)
+        run(["git", "sparse-checkout", "set", "--no-cone", *METADATA_PATTERNS],
+            cwd=dest, check=False)
+        res = run(["git", "checkout", "HEAD"], cwd=dest, check=False, timeout=3600)
+        if res.returncode != 0:
+            log(f"WARN {alias}: {res.stderr.strip()[:200]}")
+        n = sum(1 for _ in (dest / "README.md").parent.rglob("formalization.yaml"))
+        log(f"OK   {alias}: {n} formalization.yaml in {time.time()-t0:.1f}s")
+
+
+def stage_lean(limit: int):
+    """Materialise Lean sources for a bounded number of paper directories."""
+    import random
+    for repo, alias in REPOS:
+        dest = GIT_DIR / alias
+        if not (dest / ".git").exists():
+            continue
+        paths = run(["git", "ls-tree", "-r", "--name-only", "HEAD"],
+                    cwd=dest).stdout.splitlines()
+        lean = [p for p in paths if p.endswith(".lean") and "/Papers/" in p]
+        if not lean:
+            continue
+        random.seed(20261207)
+        picked = sorted(set(random.sample(lean, min(limit, len(lean)))))
+        t0 = time.time()
+        run(["git", "sparse-checkout", "set", "--no-cone",
+             *METADATA_PATTERNS, *picked], cwd=dest, check=False)
+        res = run(["git", "checkout", "HEAD"], cwd=dest, check=False, timeout=3600)
+        log(f"OK   {alias}: +{len(picked)} lean files in {time.time()-t0:.1f}s "
+            f"({res.returncode})")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", required=True,
+                    choices=["trees", "metadata", "lean"])
+    ap.add_argument("--limit", type=int, default=400)
+    args = ap.parse_args()
+    {"trees": stage_trees, "metadata": stage_metadata,
+     "lean": stage_lean}[args.stage]()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
