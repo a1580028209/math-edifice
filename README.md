@@ -185,6 +185,7 @@ python pipeline/csq.py algo "matrix multiplication"
 
 - 本仓库的**索引、统计与文档**由 `pipeline/` 生成，采用 Apache-2.0。
 - **上游论文与形式化代码的版权归各自作者/机构**：DeepMind Formal Papers 为 Apache-2.0 且仅收录许可宽松（CC BY / CC0 / MIT / Apache）作品，OpenAI openai/math 为 Apache-2.0。本仓库**只存元数据与索引，不再分发论文正文**；需要原文请走上游链接。
+- **唯一的引文例外**：`index/cs/bounds.jsonl.gz` 中，对上 Lean 陈述的界标会附带该陈述的短引文（最长 400 字符，均值约 170）及其声明名与文件路径，用于让读者能把断言核回上游 Lean 源码。这属于短引用，不是形式化代码的分发；上游 Lean 源码本身仍只在上游仓。
 - 所有条目均标记 `author_endorsement: not-contacted`：**未经原作者确认**，引用时请说明这一点。
 
 ---
