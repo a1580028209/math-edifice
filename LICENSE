@@ -123,6 +123,16 @@
    upstream Lean sources themselves remain in the upstream repositories and
    are not mirrored here.
 
+   A second narrow exception: the knowledge units in
+   index/ai/units.jsonl.gz quote the upstream README "Formalization Notes"
+   sections, because those notes ARE the finding - the discrepancy between a
+   paper and its formalisation cannot be stated without them. Every quoted
+   passage is cut to at most 400 characters (the verbatim block is dropped
+   entirely, and each record carries quote_limit = 400), together with the
+   source file and line number so a reader can re-read the passage in the
+   upstream repository. No paper body, no upstream Lean source, and no
+   complete README is redistributed here.
+
    Upstream projects:
      - google-deepmind/formal-papers  (Apache-2.0; only permissively licensed
        works are included upstream, e.g. CC BY / CC0 / MIT / Apache-2.0)

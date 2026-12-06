@@ -1,0 +1,220 @@
+{
+  "generated_at": "2026-12-07T06:17:00",
+  "scope": {
+    "ai_papers": 2053,
+    "ai_adjacent_papers": 1355,
+    "openai_ai_manuscripts": 26,
+    "slice_total": 3434
+  },
+  "concepts": {
+    "total": 11817,
+    "shared_by_2plus_papers": 742,
+    "top": [
+      {
+        "concept": "Defs",
+        "papers": 839
+      },
+      {
+        "concept": "Errata",
+        "papers": 195
+      },
+      {
+        "concept": "Convergence",
+        "papers": 106
+      },
+      {
+        "concept": "Witnesses",
+        "papers": 103
+      },
+      {
+        "concept": "Main",
+        "papers": 102
+      },
+      {
+        "concept": "Examples",
+        "papers": 92
+      },
+      {
+        "concept": "Counterexamples",
+        "papers": 79
+      },
+      {
+        "concept": "Algorithm",
+        "papers": 76
+      },
+      {
+        "concept": "Model",
+        "papers": 73
+      },
+      {
+        "concept": "Basic",
+        "papers": 69
+      },
+      {
+        "concept": "Preliminaries",
+        "papers": 56
+      },
+      {
+        "concept": "LowerBound",
+        "papers": 50
+      },
+      {
+        "concept": "Complexity",
+        "papers": 37
+      },
+      {
+        "concept": "Algorithms",
+        "papers": 34
+      },
+      {
+        "concept": "Problem",
+        "papers": 32
+      },
+      {
+        "concept": "Benchmarks",
+        "papers": 31
+      },
+      {
+        "concept": "Applications",
+        "papers": 28
+      },
+      {
+        "concept": "Stability",
+        "papers": 27
+      },
+      {
+        "concept": "Setup",
+        "papers": 26
+      },
+      {
+        "concept": "Concentration",
+        "papers": 23
+      },
+      {
+        "concept": "Formulation",
+        "papers": 23
+      },
+      {
+        "concept": "UpperBound",
+        "papers": 22
+      },
+      {
+        "concept": "System",
+        "papers": 20
+      },
+      {
+        "concept": "MainResults",
+        "papers": 20
+      },
+      {
+        "concept": "Reduction",
+        "papers": 20
+      },
+      {
+        "concept": "Deterministic",
+        "papers": 17
+      },
+      {
+        "concept": "NonVacuity",
+        "papers": 16
+      },
+      {
+        "concept": "MainTheorems",
+        "papers": 16
+      },
+      {
+        "concept": "Stochastic",
+        "papers": 15
+      },
+      {
+        "concept": "Optimality",
+        "papers": 14
+      },
+      {
+        "concept": "Global",
+        "papers": 14
+      },
+      {
+        "concept": "Prelims",
+        "papers": 14
+      },
+      {
+        "concept": "LowerBounds",
+        "papers": 14
+      },
+      {
+        "concept": "Perturbation",
+        "papers": 13
+      },
+      {
+        "concept": "WitnessesAnd",
+        "papers": 13
+      },
+      {
+        "concept": "Sensitivity",
+        "papers": 13
+      },
+      {
+        "concept": "Decomposition",
+        "papers": 12
+      },
+      {
+        "concept": "Counterexample",
+        "papers": 12
+      },
+      {
+        "concept": "Optimization",
+        "papers": 12
+      },
+      {
+        "concept": "Spectral",
+        "papers": 12
+      }
+    ]
+  },
+  "units": {
+    "total": 11997,
+    "by_type": {
+      "counterexample": 6371,
+      "note": 2484,
+      "amended-statement": 1416,
+      "formalization": 1366,
+      "discrepancy": 360
+    },
+    "by_trust": {
+      "T1": 11358,
+      "T3": 639
+    },
+    "papers": 2520,
+    "lean_decls_confirmed": 44012,
+    "lean_decls_external": 822,
+    "lean_decls_unverified": 2200
+  },
+  "substrate": {
+    "areas": 8,
+    "lean_files": 38845,
+    "theorem_lemma_count": 1161675
+  },
+  "tasks": {
+    "robustness": 212,
+    "theory-foundations": 160,
+    "probabilistic-inference": 131,
+    "optimization": 130,
+    "neural-architecture": 91,
+    "learning-theory": 55,
+    "representation-learning": 49,
+    "evaluation": 42
+  },
+  "arxiv_classes": {
+    "cs.LG": 1596,
+    "stat.ML": 630,
+    "cs.AI": 440,
+    "cs.CV": 115,
+    "cs.RO": 87,
+    "cs.MA": 73,
+    "cs.CL": 57,
+    "cs.NE": 46,
+    "cs.IR": 27,
+    "cs.SD": 6
+  }
+}
