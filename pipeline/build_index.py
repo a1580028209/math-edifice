@@ -316,7 +316,7 @@ def parse_openai():
                 order.append(cur_family)
                 cur_ms = None
                 continue
-            m = re.match(r"^&emsp;\[(.+?)\]\((preprints/[^)]+)\)\s*$", s)
+            m = re.match(r"^&emsp;\[(.+?)\]\((preprints/.+?\.pdf)\)\s*$", s)
             if m:
                 cur_ms = (cur_family, m.group(1).strip(), m.group(2).strip())
                 ms_order.append(cur_ms)

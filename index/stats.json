@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T01:15:21",
+  "generated_at": "2026-12-07T01:45:20",
   "deepmind": {
     "works": 24223,
     "refuted_key_results": 861,
@@ -119,7 +119,7 @@
     }
   },
   "openai": {
-    "manuscripts": 734,
+    "manuscripts": 735,
     "families": 376,
     "lean_formalized": 184,
     "withdrawn_or_revised": 0

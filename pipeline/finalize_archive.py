@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Finalise the local archive at E:\\数学大厦.
+
+Layout produced:
+    E:\\数学大厦\\
+      ARCHIVE.md                 manifest of everything in this archive
+      raw\\git\\<alias>\\        blobless clones of the 44 upstream repos
+      raw\\upstream_manifest.json
+      index\\                    corpus.jsonl / families.jsonl / stats.json / subjects.csv
+      edifice\\                  the six generated documents
+      pipeline\\                 the canonical, reproducible scripts
+      repo\\                     a full clone of the published GitHub repository
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ARCHIVE = Path(r"E:\数学大厦")
+REPO = Path(__file__).resolve().parent.parent
+PIPE = ARCHIVE / "pipeline"
+DEPRECATED = """# SUPERSEDED — 请改用 canonical pipeline
+
+这个脚本是 2026-12-07 早期尝试的废弃版本，**不要运行**：
+
+  * `fetch_codeload.py` —— 用 codeload tarball 拉全量。本机实测 codeload
+    **忽略 HTTP Range**，`curl -C -` 会静默把文件截断（观察到 412.5 MB 变成
+    393.4 MB，`tar` 报 "Truncated input file"），且该脚本把 curl 的 exit 33
+    （"server doesn't seem to support byte ranges"）误判为「已下载完整」。
+  * `clone_upstream.py` —— 直接 `git clone --depth 1` 拉全量。本机大仓会
+    卡在 index-pack 收不到数据。
+
+**canonical 版本**：`fetch_upstream.py`（blobless clone + sparse checkout），
+配合 `fetch_metadata_retry.py` 补拉元数据。
+"""
+
+
+def main():
+    PIPE.mkdir(parents=True, exist_ok=True)
+    # 1. canonical scripts
+    for src in sorted((REPO / "pipeline").glob("*.py")):
+        shutil.copy2(src, PIPE / src.name)
+        print(f"pipeline/{src.name}")
+    # 2. neutralise the superseded ones (the archive lives outside the
+    #    workspace, so the recoverable-delete launcher cannot reach it)
+    for name in ("fetch_codeload.py", "clone_upstream.py"):
+        target = PIPE / name
+        if target.exists():
+            target.write_text(DEPRECATED, encoding="utf-8")
+            print(f"pipeline/{name} -> deprecation notice")
+    # 3. full clone of the published repository
+    repo_dst = ARCHIVE / "repo"
+    if repo_dst.exists():
+        # git objects are read-only; make them writable before removing
+        def _force(func, path, exc):
+            import os
+            import stat
+            try:
+                os.chmod(path, stat.S_IWRITE)
+                func(path)
+            except OSError:
+                pass
+        shutil.rmtree(repo_dst, onerror=_force)
+    res = subprocess.run(["git", "clone", "https://github.com/a1580028209/"
+                          "math-edifice.git", str(repo_dst)],
+                         capture_output=True, text=True, errors="replace")
+    print(f"repo/ clone exit={res.returncode}")
+    if res.returncode != 0:
+        print(res.stderr.strip()[:300])
+    # 4. index snapshot
+    idx = ARCHIVE / "index"
+    idx.mkdir(parents=True, exist_ok=True)
+    for name in ("corpus.jsonl", "families.jsonl", "stats.json", "subjects.csv"):
+        src = ARCHIVE / "index" / name
+        if src.exists() and not (idx / name).exists():
+            shutil.copy2(src, idx / name)
+    # 5. manifest
+    stats = json.loads((idx / "stats.json").read_text(encoding="utf-8"))
+    # authoritative manifest lives in the published repo (built by
+    # assemble_repo.py); the one under raw/ uses the older key layout.
+    up = json.loads((REPO / "upstream" / "upstream_manifest.json")
+                    .read_text(encoding="utf-8"))
+    lines = [
+        "# 数学大厦 · 本地归档清单",
+        "",
+        "归档日期：2026-12-07　·　发布地址："
+        "https://github.com/a1580028209/math-edifice",
+        "",
+        "## 目录说明",
+        "",
+        "| 路径 | 内容 | 体积 |",
+        "|---|---|---|",
+    ]
+    for path, desc in [
+        ("raw/git/", "44 个上游仓的 blobless clone（树完整；DeepMind 各分库与 "
+                     "openai/math 的元数据 blob 已落地）"),
+        ("raw/upstream_manifest.json", "每个上游仓的 commit SHA 锚点"),
+        ("index/", "统一索引：24,957 条记录 + 376 个结果族 + 聚合统计"),
+        ("edifice/", "大厦六篇文档（由 pipeline/build_edifice.py 生成）"),
+        ("pipeline/", "可复现脚本（canonical 版 + 已废弃脚本的说明）"),
+        ("repo/", "已发布 GitHub 仓的完整 clone（含历史）"),
+    ]:
+        size = 0
+        p = ARCHIVE / path
+        if p.exists():
+            size = sum(f.stat().st_size for f in p.rglob("*")
+                       if f.is_file()) / 1e6
+        lines.append(f"| `{path}` | {desc} | {size:,.1f} MB |")
+    lines += [
+        "",
+        "## 内容统计",
+        "",
+        f"- DeepMind 形式化成果：**{stats['deepmind']['works']:,}** 篇",
+        f"- 标记 `Refuted Key Results`：**{stats['deepmind']['refuted_key_results']:,}** 篇",
+        f"- 依赖额外公理：**{stats['deepmind']['with_extra_axioms']:,}** 篇",
+        f"- OpenAI 稿件：**{stats['openai']['manuscripts']:,}** 篇 / "
+        f"**{stats['openai']['families']}** 个结果族",
+        f"- OpenAI 已附 Lean 证明：**{stats['openai']['lean_formalized']:,}** 篇",
+        f"- PaperLib Lean 模块：**{stats['paperlib']['lean_files_total']:,}** 个",
+        "",
+        "## 上游锚点",
+        "",
+        "| 别名 | 上游仓 | commit SHA |",
+        "|---|---|---|",
+    ]
+    for alias, meta in up.items():
+        lines.append(f"| {alias} | `{meta['upstream_repo']}` | "
+                     f"`{meta['commit_sha'][:12]}` |")
+    lines += [
+        "",
+        "## 版权",
+        "",
+        "本归档只存**元数据、索引与派生文档**，不再分发上游论文正文与 Lean 源码。"
+        "上游版权归属各自作者与机构。",
+        "",
+    ]
+    (ARCHIVE / "ARCHIVE.md").write_text("\n".join(lines), encoding="utf-8")
+    print("ARCHIVE.md written")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
