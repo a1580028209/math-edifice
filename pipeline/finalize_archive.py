@@ -85,6 +85,14 @@ def main():
     # assemble_repo.py); the one under raw/ uses the older key layout.
     up = json.loads((REPO / "upstream" / "upstream_manifest.json")
                     .read_text(encoding="utf-8"))
+    # counts are derived from the data, never written by hand
+    corpus_n = sum(1 for _ in (idx / "corpus.jsonl").open(encoding="utf-8")) \
+        if (idx / "corpus.jsonl").exists() else 0
+    families_n = sum(1 for _ in
+                     (idx / "families.jsonl").open(encoding="utf-8")) \
+        if (idx / "families.jsonl").exists() else 0
+    edifice_n = len(list((REPO / "edifice").glob("*.md"))) \
+        if (REPO / "edifice").exists() else 0
     lines = [
         "# 数学大厦 · 本地归档清单",
         "",
@@ -100,8 +108,9 @@ def main():
         ("raw/git/", "44 个上游仓的 blobless clone（树完整；DeepMind 各分库与 "
                      "openai/math 的元数据 blob 已落地）"),
         ("raw/upstream_manifest.json", "每个上游仓的 commit SHA 锚点"),
-        ("index/", "统一索引：24,957 条记录 + 376 个结果族 + 聚合统计"),
-        ("edifice/", "大厦六篇文档（由 pipeline/build_edifice.py 生成）"),
+        ("index/", f"统一索引：{corpus_n:,} 条记录 + {families_n} 个结果族 + "
+                   "聚合统计"),
+        ("edifice/", f"大厦文档 {edifice_n} 篇（含计算机科学计算库四篇）"),
         ("pipeline/", "可复现脚本（canonical 版 + 已废弃脚本的说明）"),
         ("repo/", "已发布 GitHub 仓的完整 clone（含历史）"),
     ]:
