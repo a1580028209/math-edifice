@@ -20,6 +20,8 @@ Design:
 from __future__ import annotations
 
 import argparse
+import gzip
+import io
 import json
 import os
 import re
@@ -28,30 +30,76 @@ from collections import Counter
 from pathlib import Path
 
 LIB = Path(os.environ.get("CS_LIBRARY_ROOT", r"E:\计算库"))
-INDEX = LIB / "index"
 GIT_DIR = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦")) / "raw" / "git"
 
 
+def _candidate_index_dirs():
+    """Where the index files may live.
+
+    Two layouts are supported:
+      * local library   $CS_LIBRARY_ROOT/index/*.jsonl
+      * published repo  <repo>/index/cs/*.jsonl.gz
+    The published repo is a sibling of this script, so it is found relative
+    to the script location as well.
+    """
+    cands = [LIB / "index", LIB / "index" / "cs",
+             Path(__file__).resolve().parent.parent / "index" / "cs",
+             Path(__file__).resolve().parent.parent / "index"]
+    seen = []
+    for c in cands:
+        if c not in seen:
+            seen.append(c)
+    return seen
+
+
+def _resolve_index_dir():
+    """Pick the first candidate that actually holds the index."""
+    probe = ("bounds.jsonl", "bounds.jsonl.gz")
+    for c in _candidate_index_dirs():
+        if any((c / p).exists() for p in probe):
+            return c
+    return _candidate_index_dirs()[0]
+
+
+INDEX = _resolve_index_dir()
+
+
+def _open_index(name: str):
+    """Open an index file, transparently handling the gzip variant."""
+    for suffix in ("", ".gz"):
+        p = INDEX / (name + suffix)
+        if p.exists():
+            if suffix == ".gz":
+                return io.TextIOWrapper(gzip.open(p, "rb"), encoding="utf-8")
+            return p.open(encoding="utf-8")
+    return None
+
+
 def _load(name: str):
-    p = INDEX / name
-    if not p.exists():
+    fh = _open_index(name)
+    if fh is None:
         return []
     out = []
-    with p.open(encoding="utf-8") as f:
-        for line in f:
+    try:
+        for line in fh:
             line = line.strip()
             if line:
                 out.append(json.loads(line))
+    finally:
+        fh.close()
     return out
 
 
 def _stats():
-    p = INDEX / "stats.json"
-    if not p.exists():
-        print("no stats.json - run build_cs_library.py --stage stats first",
-              file=sys.stderr)
+    fh = _open_index("stats.json")
+    if fh is None:
+        print(f"no stats.json under {INDEX} - run "
+              f"build_cs_library.py --stage stats first", file=sys.stderr)
         return {}
-    return json.loads(p.read_text(encoding="utf-8"))
+    try:
+        return json.loads(fh.read())
+    finally:
+        fh.close()
 
 
 def _hl(text: str, terms) -> str:
