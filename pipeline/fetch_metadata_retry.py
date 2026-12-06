@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Materialise metadata blobs for specific repos (sparse checkout + checkout)."""
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-GIT_DIR = Path(r"E:\数学大厦\raw\git")
+GIT_DIR = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦")) / "raw" / "git"
 PATTERNS = ["formalization.yaml", "README.md", "lakefile.toml",
             "lake-manifest.json", "CONTENTS.md", "history.md"]
 

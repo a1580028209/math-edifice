@@ -4,12 +4,13 @@ upstream manifest, and initialise git."""
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-ARCHIVE = Path(r"E:\数学大厦")
+ARCHIVE = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦"))
 GIT_DIR = ARCHIVE / "raw" / "git"
 REPO = Path(__file__).resolve().parent.parent
 UPSTREAM_MAP = {

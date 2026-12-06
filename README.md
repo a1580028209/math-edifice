@@ -47,7 +47,15 @@ index/                   结构化索引
 ├── corpus.jsonl.gz      整包 gzip（16.6 MB），一次性下载用
 ├── families.jsonl       376 个结果族
 ├── stats.json           聚合统计
-└── subjects.csv         学科汇总表
+├── subjects.csv         学科汇总表
+└── cs/                  计算机科学计算库（下游派生物）
+    ├── cs-corpus.jsonl.gz     CS/TCS 语料切片（10,177 篇）
+    ├── bounds.jsonl.gz        界标目录（264,568 条可读数值界）
+    ├── algorithms.jsonl.gz    算法规格（10,596 条：论文段落 ↔ Lean 模块 ↔ 声明）
+    ├── stats.json             计算库统计（唯一数字来源）
+    └── subjects.csv           计算库学科分布
+
+edifice/06-计算库总览.md 起是计算机科学计算库的四篇文档。
 
 upstream/
 └── upstream_manifest.json   44 个上游仓的 commit SHA 锚点与路径计数
@@ -57,6 +65,9 @@ pipeline/                全流程可复现脚本
 ├── fetch_metadata_retry.py  元数据补拉（单独重试某个仓）
 ├── build_index.py           统一索引构建
 ├── build_edifice.py         大厦文档生成
+├── build_cs_library.py      计算机科学计算库构建（切片/界标/算法规格/Lean 匹配/统计/文档）
+├── verify_library.py        计算库一致性校验（逐条界标回查原文）
+├── csq.py                   计算库查询 CLI（离线）
 ├── assemble_repo.py         仓库装配（分片 + manifest）
 ├── setup_repo.py            创建 GitHub 公共仓（凭据走系统 credential helper）
 └── finalize_archive.py      本地归档收尾（清单 + 已发布仓的完整 clone）
@@ -121,6 +132,52 @@ python pipeline/assemble_repo.py                     # 装配仓库
 
 抓取策略与本机网络实测结论见 `pipeline/fetch_upstream.py` 顶部注释：
 **blobless clone + sparse checkout 是本机唯一可靠的大批量传输方式**；codeload tarball 不支持 Range 续传，断点续传会静默产出截断文件。
+
+> **路径覆盖**：`pipeline/` 下所有脚本的归档根默认是 `E:\数学大厦`，可用环境变量
+> `MATH_EDIFICE_ARCHIVE` 覆盖（仓库 slug 用 `MATH_EDIFICE_REPO` 覆盖，默认
+> `a1580028209/math-edifice`）。在别的机器上复现时先设好这两个变量，脚本就会
+> 从你指定的归档根读写，而不会去动 `E:\`：
+>
+> ```bash
+> export MATH_EDIFICE_ARCHIVE=/path/to/archive   # Windows: $env:MATH_EDIFICE_ARCHIVE="D:\archive"
+> python pipeline/build_index.py
+> ```
+>
+> 不设这两个变量时行为与本机完全一致（仍默认 `E:\数学大厦`）。
+
+---
+
+## 计算机科学计算库（下游派生物）
+
+在大厦之上另建了一套**面向计算机科学的本地计算库**：把两批语料里的 CS 部分抽成机器可读的索引，核心资产是**界标目录**与**算法规格**。
+
+| 指标 | 数值 |
+|---|---|
+| CS/TCS 语料切片 | **10,177** 篇（`cs.*` 7,631 + `math.OC`/`math.DS` 2,389 + OpenAI 算法味稿件 157） |
+| 界标目录 | **264,568** 条，覆盖 9,310 篇论文 |
+| ↳ 其中对上了 Lean 机器校验陈述 | **101,254** 条 |
+| 算法规格 | **10,596** 条，覆盖 3,925 篇论文 |
+
+界标目录的每一条都带**源文件 + 行号 + 原始文本**，可逐条回查原文；`pipeline/verify_library.py` 对全部条目做同源窗口匹配校验。
+
+| tier | 界标条目数 | 含义（与 `edifice/05-可信度分级.md` 口径一致） |
+|---|---|---|
+| **T1** | 252,198 | 可直接引用 |
+| **T2** | 134 | 条件性可用（依赖额外公理） |
+| **T3** | 12,186 | 需人工复核（refuted 标记） |
+| **T4** | 31 | 仅供线索（OpenAI 无 Lean） |
+| **T5** | 19 | 机器可查（OpenAI 有 Lean） |
+
+详见 `edifice/06-计算库总览.md` 起四篇文档；查询工具见 `pipeline/csq.py`。
+
+```bash
+# 界标目录总览
+python pipeline/csq.py stats
+
+# 查界标 / 查算法规格
+python pipeline/csq.py bound "sample complexity" --limit 10
+python pipeline/csq.py algo "matrix multiplication"
+```
 
 ---
 

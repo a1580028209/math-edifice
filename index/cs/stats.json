@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-07T05:35:46",
+  "scope": {
+    "cs_papers": 7631,
+    "tcs_math_papers": 2389,
+    "openai_algo_manuscripts": 157,
+    "openai_manuscripts_total": 736,
+    "slice_total": 10177
+  },
+  "bounds": {
+    "total": 264568,
+    "by_kind": {
+      "inequality": 256987,
+      "asymptotic": 6996,
+      "steps": 554,
+      "runtime": 31
+    },
+    "by_trust": {
+      "T1": 252198,
+      "T3": 12186,
+      "T2": 134,
+      "T4": 31,
+      "T5": 19
+    },
+    "by_scope": {
+      "cs": 191738,
+      "tcs-math": 72780,
+      "openai-algo": 50
+    },
+    "papers_with_bounds": 9310,
+    "lean_verified": 101254,
+    "top_subjects": {
+      "Information Theory": 44786,
+      "Numerical Analysis": 40266,
+      "Machine Learning": 35003,
+      "Discrete Mathematics": 33711,
+      "Unclassified": 29165,
+      "Optimization and Algorithms": 15291,
+      "Combinatorics": 8935,
+      "Statistics": 8069,
+      "Algorithms and Data Structures": 7271,
+      "Analysis": 5753,
+      "Probability": 4122,
+      "Cryptography": 4112,
+      "Signal Processing": 3741,
+      "Computational Complexity": 3640,
+      "Quantum Physics": 3291,
+      "Mathematical Physics": 2257,
+      "Number Theory": 2088,
+      "Probability and Statistics": 1484,
+      "Functional Analysis": 1395,
+      "Logic": 1243,
+      "Social and Behavioral Sciences": 1206,
+      "Geometry": 924,
+      "Commutative Algebra": 881,
+      "Algebraic Topology": 711,
+      "Computational Linguistics": 626
+    }
+  },
+  "algorithms": {
+    "specs": 10596,
+    "papers": 3925
+  },
+  "lean": {
+    "files_on_disk": 480611
+  },
+  "subjects": {
+    "Information Theory": 1403,
+    "Numerical Analysis": 1353,
+    "Unclassified": 1305,
+    "Machine Learning": 1244,
+    "Discrete Mathematics": 1013,
+    "Optimization and Algorithms": 552,
+    "Algorithms and Data Structures": 475,
+    "Combinatorics": 391,
+    "Computational Complexity": 309,
+    "Statistics": 270,
+    "Cryptography": 264,
+    "Analysis": 185,
+    "Logic": 149,
+    "Probability": 147,
+    "Quantum Physics": 142,
+    "Signal Processing": 132,
+    "Functional Analysis": 68,
+    "Number Theory": 68,
+    "Mathematical Physics": 61,
+    "Logic and Foundations": 51,
+    "Geometry": 43,
+    "Probability and Statistics": 41,
+    "Social and Behavioral Sciences": 40,
+    "Algebraic Geometry": 37,
+    "Algebraic Topology": 34,
+    "Commutative Algebra": 29,
+    "Computational Linguistics": 24,
+    "Metric Geometry": 23,
+    "Category Theory": 20,
+    "Differential Geometry": 20,
+    "Rings and Algebras": 19,
+    "Group Theory": 16,
+    "History and Overview": 16,
+    "Computational Physics": 15,
+    "Neural and Cognitive Science": 12,
+    "General Topology": 8,
+    "General Mathematics": 8,
+    "Complex Geometry": 8,
+    "Spectral Theory": 7,
+    "Representation Theory": 7,
+    "Geometric Topology": 6,
+    "Software Engineering": 4,
+    "Quantum Algebra": 1
+  }
+}

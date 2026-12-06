@@ -19,13 +19,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-ARCHIVE = Path(r"E:\数学大厦")
+ARCHIVE = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦"))
 GIT_DIR = ARCHIVE / "raw" / "git"
 MANIFEST = ARCHIVE / "raw" / "upstream_manifest.json"
 

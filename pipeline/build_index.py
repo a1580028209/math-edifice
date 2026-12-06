@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
 import sys
 import time
@@ -21,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-ARCHIVE = Path(r"E:\数学大厦")
+ARCHIVE = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦"))
 GIT_DIR = ARCHIVE / "raw" / "git"
 INDEX = ARCHIVE / "index"
 

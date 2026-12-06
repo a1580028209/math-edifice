@@ -7,12 +7,13 @@ index/families.jsonl and index/stats.json. Nothing is hand-written.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ARCHIVE = Path(r"E:\数学大厦")
+ARCHIVE = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦"))
 INDEX = ARCHIVE / "index"
 EDIFICE = ARCHIVE / "edifice"
 
