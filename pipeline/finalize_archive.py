@@ -14,14 +14,16 @@ Layout produced:
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-ARCHIVE = Path(r"E:\数学大厦")
+ARCHIVE = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦"))
 REPO = Path(__file__).resolve().parent.parent
 PIPE = ARCHIVE / "pipeline"
+REPO_SLUG = os.environ.get("MATH_EDIFICE_REPO", "a1580028209/math-edifice")
 DEPRECATED = """# SUPERSEDED — 请改用 canonical pipeline
 
 这个脚本是 2026-12-07 早期尝试的废弃版本，**不要运行**：
