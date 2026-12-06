@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T01:45:20",
+  "generated_at": "2026-12-07T01:57:43",
   "deepmind": {
     "works": 24223,
     "refuted_key_results": 861,
@@ -119,9 +119,9 @@
     }
   },
   "openai": {
-    "manuscripts": 735,
+    "manuscripts": 736,
     "families": 376,
-    "lean_formalized": 184,
+    "lean_formalized": 185,
     "withdrawn_or_revised": 0
   },
   "paperlib": {
@@ -224,7 +224,10 @@
       }
     },
     "lean_files_total": 84018,
-    "lean_files_materialized": 0,
-    "declaration_counts": {}
+    "lean_files_materialized": 84018,
+    "declaration_counts": {
+      "theorem": 2395237,
+      "lemma": 267494
+    }
   }
 }

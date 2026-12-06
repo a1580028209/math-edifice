@@ -17,6 +17,7 @@
 | OpenAI 稿件 | **736** 篇 / **376** 个结果族 |
 | ↳ 主结果已附 Lean 证明 | 184 篇 |
 | PaperLib 共享库 Lean 模块 | **84,018** 个 |
+| ↳ 其中的 theorem / lemma | **2,395,237** / **267,494** 条 |
 
 ## 两批语料的性质不同，用法也不同
 
@@ -42,7 +43,7 @@ edifice/                 大厦本体（自动生成，全部数字可追溯）
 └── 05-可信度分级.md      T1–T5 五级分层与「哪些结论可以直接依赖」
 
 index/                   结构化索引
-├── corpus/              按年份分片（25 个），共 24,958 条记录
+├── corpus/              按年份分片（25 个），共 24,959 条记录
 ├── corpus.jsonl.gz      整包 gzip（16.6 MB），一次性下载用
 ├── families.jsonl       376 个结果族
 ├── stats.json           聚合统计
@@ -52,12 +53,13 @@ upstream/
 └── upstream_manifest.json   44 个上游仓的 commit SHA 锚点与路径计数
 
 pipeline/                全流程可复现脚本
-├── fetch_upstream.py        抓取上游（blobless clone + sparse checkout）
-├── fetch_metadata_retry.py  元数据补拉
+├── fetch_upstream.py        抓取上游（blobless clone + sparse checkout，带重试）
+├── fetch_metadata_retry.py  元数据补拉（单独重试某个仓）
 ├── build_index.py           统一索引构建
 ├── build_edifice.py         大厦文档生成
 ├── assemble_repo.py         仓库装配（分片 + manifest）
-└── publish.py               GitHub 发布（REST git-data）
+├── setup_repo.py            创建 GitHub 公共仓（凭据走系统 credential helper）
+└── finalize_archive.py      本地归档收尾（清单 + 已发布仓的完整 clone）
 ```
 
 ---

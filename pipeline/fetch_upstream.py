@@ -68,6 +68,13 @@ def run(cmd, cwd=None, timeout=1800, check=True):
     return res
 
 
+def tree_paths(alias):
+    """Full file list of a cloned repo, straight from the git tree."""
+    out = run(["git", "ls-tree", "-r", "--name-only", "HEAD"],
+              cwd=GIT_DIR / alias).stdout
+    return [p for p in out.splitlines() if p.strip()]
+
+
 def stage_trees():
     GIT_DIR.mkdir(parents=True, exist_ok=True)
     manifest = {}
@@ -104,21 +111,37 @@ def stage_trees():
 
 
 def stage_metadata():
-    """Materialise only metadata blobs via sparse checkout."""
+    """Materialise only metadata blobs via sparse checkout.
+
+    Large repos regularly fail their first checkout (the blob transfer is
+    interrupted and git leaves the work tree empty). Retry until the repo
+    actually has its formalization.yaml files on disk — otherwise the index
+    silently loses thousands of works.
+    """
     for repo, alias in REPOS:
         dest = GIT_DIR / alias
         if not (dest / ".git").exists():
             log(f"SKIP {alias} (no tree)")
             continue
-        t0 = time.time()
-        run(["git", "sparse-checkout", "init", "--no-cone"], cwd=dest, check=False)
-        run(["git", "sparse-checkout", "set", "--no-cone", *METADATA_PATTERNS],
-            cwd=dest, check=False)
-        res = run(["git", "checkout", "HEAD"], cwd=dest, check=False, timeout=3600)
-        if res.returncode != 0:
-            log(f"WARN {alias}: {res.stderr.strip()[:200]}")
-        n = sum(1 for _ in (dest / "README.md").parent.rglob("formalization.yaml"))
-        log(f"OK   {alias}: {n} formalization.yaml in {time.time()-t0:.1f}s")
+        want = len([p for p in tree_paths(alias)
+                    if p.endswith("formalization.yaml")])
+        got = 0
+        for attempt in range(1, 6):
+            t0 = time.time()
+            run(["git", "sparse-checkout", "init", "--no-cone"], cwd=dest,
+                check=False)
+            run(["git", "sparse-checkout", "set", "--no-cone",
+                 *METADATA_PATTERNS], cwd=dest, check=False)
+            res = run(["git", "checkout", "-f", "HEAD"], cwd=dest,
+                      check=False, timeout=3600)
+            got = sum(1 for _ in dest.rglob("formalization.yaml"))
+            log(f"     {alias} attempt {attempt}: exit={res.returncode} "
+                f"yaml={got}/{want} {time.time()-t0:.1f}s")
+            if got >= want and res.returncode == 0:
+                break
+            time.sleep(5)
+        if got < want:
+            log(f"WARN {alias}: only {got}/{want} metadata files landed")
 
 
 def stage_lean(limit: int):

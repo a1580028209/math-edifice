@@ -349,7 +349,12 @@ def doc_03(corpus, families, stats):
         ]
         for m in members:
             mark = "✅" if m.get("lean_formalized") else ""
-            lines.append(f"- {mark} **[{m.get('title')}](/{m.get('pdf')})**")
+            pdf = m.get("pdf") or ""
+            # link to the upstream repository, not to a path that only
+            # exists in openai/math
+            url = (f"https://github.com/openai/math/blob/main/{pdf}"
+                   if pdf else "")
+            lines.append(f"- {mark} **[{m.get('title')}]({url})**")
             if m.get("abstract"):
                 lines.append(f"  > {m['abstract']}")
         lines.append("")
