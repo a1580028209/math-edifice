@@ -40,11 +40,82 @@ DEPRECATED = """# SUPERSEDED — 请改用 canonical pipeline
 """
 
 
+def load_upstream_manifest() -> dict:
+    """Read the upstream manifest, whichever copy is reachable.
+
+    * the published repo copy uses the rich layout
+      (upstream_repo / commit_sha / ...)
+    * the archive copy under raw/ uses the older layout
+      (repo / commit_sha_short / ...) and lags behind - it was written by
+      an earlier fetch and is missing the most recent period repos.
+
+    So the rich layout always wins, even when an older copy is found
+    first; the old layout is only a fallback.
+    """
+    candidates = [
+        REPO / "upstream" / "upstream_manifest.json",
+        ARCHIVE / "upstream" / "upstream_manifest.json",
+        ARCHIVE / "repo" / "upstream" / "upstream_manifest.json",
+        ARCHIVE / "raw" / "upstream_manifest.json",
+    ]
+    loaded = []
+    for path in candidates:
+        if not path.exists():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if data:
+            loaded.append((path, data))
+    if not loaded:
+        raise FileNotFoundError(
+            "no upstream manifest found in: "
+            + ", ".join(str(c) for c in candidates))
+
+    def is_rich(data):
+        return any("upstream_repo" in m for m in data.values())
+
+    # prefer the rich layout; among equals prefer the largest manifest
+    loaded.sort(key=lambda item: (not is_rich(item[1]),
+                                  -len(item[1])), reverse=False)
+    path, data = loaded[0]
+    out = {}
+    for alias, meta in data.items():
+        if "upstream_repo" in meta:
+            out[alias] = meta
+            continue
+        # older layout -> normalise
+        repo = meta.get("repo") or ""
+        sha = meta.get("commit_sha") or meta.get("commit_sha_short") or ""
+        out[alias] = {
+            "upstream_repo": repo,
+            "clone_url": f"https://github.com/{repo}.git" if repo else "",
+            "web_url": f"https://github.com/{repo}" if repo else "",
+            "commit_sha": sha,
+            "tree_paths": meta.get("files"),
+            "formalization_yaml_count": None,
+            "retrieved": meta.get("fetched_at"),
+        }
+    return out
+
+
 def main():
     PIPE.mkdir(parents=True, exist_ok=True)
     # 1. canonical scripts
     for src in sorted((REPO / "pipeline").glob("*.py")):
-        shutil.copy2(src, PIPE / src.name)
+        dst = PIPE / src.name
+        # When this script runs from the archive copy itself, REPO and PIPE
+        # resolve to the same directory and the copy would target the file
+        # that is already open.  Copying a file onto itself raises
+        # PermissionError on Windows, so skip those.
+        try:
+            if src.resolve() == dst.resolve():
+                print(f"pipeline/{src.name} (already in place)")
+                continue
+        except OSError:
+            pass
+        shutil.copy2(src, dst)
         print(f"pipeline/{src.name}")
     # 2. neutralise the superseded ones (the archive lives outside the
     #    workspace, so the recoverable-delete launcher cannot reach it)
@@ -81,10 +152,11 @@ def main():
             shutil.copy2(src, idx / name)
     # 5. manifest
     stats = json.loads((idx / "stats.json").read_text(encoding="utf-8"))
-    # authoritative manifest lives in the published repo (built by
-    # assemble_repo.py); the one under raw/ uses the older key layout.
-    up = json.loads((REPO / "upstream" / "upstream_manifest.json")
-                    .read_text(encoding="utf-8"))
+    # The authoritative manifest lives in the published repo (built by
+    # assemble_repo.py).  When this script runs from the archive copy, REPO
+    # points at the archive root instead, where the manifest sits under raw/
+    # and uses an older key layout - so accept both.
+    up = load_upstream_manifest()
     # counts are derived from the data, never written by hand
     corpus_n = sum(1 for _ in (idx / "corpus.jsonl").open(encoding="utf-8")) \
         if (idx / "corpus.jsonl").exists() else 0
