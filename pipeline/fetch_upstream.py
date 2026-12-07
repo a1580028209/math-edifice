@@ -61,12 +61,25 @@ def log(msg: str) -> None:
     print(line, flush=True)
 
 
-def run(cmd, cwd=None, timeout=1800, check=True):
+def run(cmd, cwd=None, timeout=1800, check=True, stdin=None):
     res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
-                         errors="replace", timeout=timeout)
+                         errors="replace", timeout=timeout, input=stdin)
     if check and res.returncode != 0:
         raise RuntimeError(f"{cmd[:3]} failed: {res.stderr.strip()[:300]}")
     return res
+
+
+def read_sparse_patterns(dest):
+    """The sparse-checkout pattern list a clone currently carries."""
+    path = dest / ".git" / "info" / "sparse-checkout"
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        s = line.strip()
+        if s and not s.startswith("#"):
+            out.append(s)
+    return out
 
 
 def tree_paths(alias):
@@ -145,11 +158,30 @@ def stage_metadata():
             log(f"WARN {alias}: only {got}/{want} metadata files landed")
 
 
-def stage_lean(limit: int):
-    """Materialise Lean sources for a bounded number of paper directories."""
+def stage_lean(limit: int, git_dir=None, repos=None):
+    """Materialise Lean sources for a bounded number of paper directories.
+
+    Materialisation is cumulative. `git sparse-checkout set` REPLACES the
+    pattern list, so the previous implementation cropped every Lean file
+    that an earlier run had materialised back down to the current batch:
+    on the real archive one run turned 40,124 materialised Lean files into
+    400 (the default `--limit`), and because the clones are blobless,
+    re-materialising them needs the network again.
+
+    The stage therefore merges the batch into the patterns the clone
+    already carries. The upstream clones materialise Lean sources with a
+    single `*.lean` wildcard — that wildcard is preserved, and the picked
+    paths are only appended when it is absent.
+
+    `git_dir` / `repos` exist so the stage can be driven against a
+    throw-away repository; the defaults keep the production behaviour.
+    """
     import random
-    for repo, alias in REPOS:
-        dest = GIT_DIR / alias
+    git_dir = Path(git_dir) if git_dir is not None else GIT_DIR
+    if repos is None:
+        repos = REPOS
+    for repo, alias in repos:
+        dest = git_dir / alias
         if not (dest / ".git").exists():
             continue
         paths = run(["git", "ls-tree", "-r", "--name-only", "HEAD"],
@@ -159,12 +191,24 @@ def stage_lean(limit: int):
             continue
         random.seed(20261207)
         picked = sorted(set(random.sample(lean, min(limit, len(lean)))))
+        existing = read_sparse_patterns(dest)
+        # A `*.lean` wildcard already covers every Lean source in the
+        # tree, so appending the picked paths would only bloat the
+        # pattern list (and slow git's per-path matching down).
+        batch = [] if "*.lean" in existing else picked
+        patterns = []
+        seen = set()
+        for pat in existing + list(METADATA_PATTERNS) + batch:
+            if pat not in seen:
+                seen.add(pat)
+                patterns.append(pat)
         t0 = time.time()
-        run(["git", "sparse-checkout", "set", "--no-cone",
-             *METADATA_PATTERNS, *picked], cwd=dest, check=False)
-        res = run(["git", "checkout", "HEAD"], cwd=dest, check=False, timeout=3600)
-        log(f"OK   {alias}: +{len(picked)} lean files in {time.time()-t0:.1f}s "
-            f"({res.returncode})")
+        res = run(["git", "sparse-checkout", "set", "--no-cone", "--stdin"],
+                  cwd=dest, check=False,
+                  stdin="\n".join(patterns) + "\n")
+        run(["git", "checkout", "HEAD"], cwd=dest, check=False, timeout=3600)
+        log(f"OK   {alias}: +{len(picked)} lean files, {len(patterns)} sparse "
+            f"patterns in {time.time()-t0:.1f}s ({res.returncode})")
 
 
 def main():

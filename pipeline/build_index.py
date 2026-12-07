@@ -371,6 +371,43 @@ def parse_openai():
     return families, manuscripts
 
 
+def scan_openai_upstream_state(repo_dir):
+    """Count upstream withdrawal notices and version notes.
+
+    The upstream `preprints/` tree keeps withdrawn and superseded
+    manuscripts on disk — upstream `history.md` states this explicitly:
+    "For any withdrawn papers, their README files explain the gap and link
+    to the retracted manuscript. For any updated papers, previously
+    published editions remain accessible through the version notes in their
+    README."
+
+    Those two counts are therefore a property of the upstream repository,
+    not of the current catalogue: `CONTENTS.md` only lists the live
+    manuscripts, so a withdrawn paper never shows up in `corpus.jsonl` and
+    `rec["withdrawn"]` stays False for the whole catalogue. Counting them
+    from the per-paper README is the only way to keep the published
+    numbers traceable to a file.
+
+    * withdrawn — README whose head carries a "Withdrawal notice".
+    * revised  — README carrying a "## Version note" section.
+    """
+    withdrawn = 0
+    revised = 0
+    pre = repo_dir / "preprints"
+    if not pre.exists():
+        return {"upstream_withdrawn": 0, "upstream_revised": 0}
+    for rd in pre.glob("*/README.md"):
+        try:
+            text = rd.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if re.search(r"withdrawal notice", text[:400], re.I):
+            withdrawn += 1
+        elif re.search(r"^##\s*version note", text, re.I | re.M):
+            revised += 1
+    return {"upstream_withdrawn": withdrawn, "upstream_revised": revised}
+
+
 def parse_paperlib(alias="paperlib"):
     repo_dir = GIT_DIR / alias
     areas = defaultdict(lambda: {"files": 0})
@@ -422,6 +459,9 @@ def main():
 
         families, oa = parse_openai()
         log(f"openai-math: {len(families)} families / {len(oa)} manuscripts")
+        oa_state = scan_openai_upstream_state(GIT_DIR / "openai-math")
+        log(f"openai upstream state: {oa_state['upstream_withdrawn']} withdrawn"
+            f" / {oa_state['upstream_revised']} revised")
         for r in oa:
             out.write(json.dumps(r, ensure_ascii=False) + "\n")
 
@@ -459,7 +499,14 @@ def main():
             "manuscripts": len(oa),
             "families": len(families),
             "lean_formalized": sum(1 for c in oa if c.get("lean_formalized")),
-            "withdrawn_or_revised": sum(1 for c in oa if c.get("withdrawn")),
+            # Manuscripts in the live catalogue that carry a withdrawal
+            # marker. Upstream withdraws papers by pulling them out of
+            # CONTENTS.md, so this stays 0 for the current catalogue —
+            # `upstream_withdrawn` / `upstream_revised` below count the
+            # upstream repository's own withdrawal notices and version
+            # notes, which is where the real numbers live.
+            "catalogue_withdrawn": sum(1 for c in oa if c.get("withdrawn")),
+            **oa_state,
         },
         "paperlib": pl,
     }

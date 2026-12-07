@@ -118,8 +118,8 @@ def doc_00(corpus, families, stats):
         "| 层 | 文件 | 作用 |",
         "|---|---|---|",
         "| 地基 | `01-公理地基.md` | Mathlib → PaperLib → megatheorem → 论文定理的依赖主干 |",
-        "| 版图 | `02-学科版图.md` | 24,223 篇形式化成果按学科/年份/来源的分布与代表成果 |",
-        "| 成果 | `03-结果族全表.md` | OpenAI 376 个结果族的完整描述与形式化状态 |",
+        f"| 版图 | `02-学科版图.md` | {stats['deepmind']['works']:,} 篇形式化成果按学科/年份/来源的分布与代表成果 |",
+        f"| 成果 | `03-结果族全表.md` | OpenAI {stats['openai']['families']:,} 个结果族的完整描述与形式化状态 |",
         "| 接口 | `04-算法接口.md` | 每个学科可为算法构思提供的已验证数学工具 |",
         "| 风险 | `05-可信度分级.md` | 核验状态分层与「哪些结论可以直接依赖」 |",
         "",
@@ -153,7 +153,10 @@ def doc_00(corpus, families, stats):
         "1. **先看 `05-可信度分级.md` 再引用任何一条结论。**",
         "2. DeepMind 的形式化证明只保证「从 Lean 公理出发逻辑成立」，"
         "**不保证**形式化命题等于作者原意；`Formalization Notes` 是差异清单，不是指控。",
-        "3. OpenAI 的 736 篇里只有约四分之一能被机器检查，其余必须靠人工审读。",
+        f"3. OpenAI 的 {stats['openai']['manuscripts']:,} 篇里只有 "
+        f"{stats['openai']['lean_formalized']:,} 篇（约 "
+        f"{stats['openai']['lean_formalized'] * 100 // max(stats['openai']['manuscripts'], 1)}%）"
+        "能被机器检查，其余必须靠人工审读。",
         "4. `axioms` 字段里出现 `PaperLib.*` 开头条目的，意味着该结论依赖"
         "**尚未证明的公理化前提**，不能当作无条件定理使用。",
         "",
@@ -330,7 +333,8 @@ def doc_03(corpus, families, stats):
         f"其中主结果附 Lean 证明的族/稿见下表的 ✅。",
         "",
         "「族（family）」是 OpenAI 自己的组织单位：一个族可以含主结果、"
-        "配套论证、推论或替代证明，因此 736 篇稿件对应 376 个族。",
+        f"配套论证、推论或替代证明，因此 {stats['openai']['manuscripts']:,} 篇稿件"
+        f"对应 {stats['openai']['families']:,} 个族。",
         "",
     ]
     for fam in families:
@@ -414,9 +418,9 @@ def doc_04(corpus, families, stats):
         "|---|---|---|",
         f"| PaperLib 共享库 | {stats['paperlib']['lean_files_total']:,} 个 Lean 模块 | "
         "它是为 28,000 篇论文预建的背景理论，新算法要用的定理大概率已在其中 |",
-        "| 形式化元数据 | 24,223 份 `formalization.yaml` | "
+        f"| 形式化元数据 | {stats['deepmind']['works']:,} 份 `formalization.yaml` | "
         "每篇都记录了公理依赖、sorry 数、模型来源、原文差异备注 |",
-        "| 定理映射表 | 135 万条声明 ↔ 原文小节 | "
+        f"| 定理映射表 | {sum(c.get('decl_count', 0) for c in dm):,} 条声明 ↔ 原文小节 | "
         "可以从「我要的算法引理」反查它在哪篇论文的哪一节被形式化 |",
         "",
         "## 一条实操建议",
@@ -498,8 +502,12 @@ def doc_05(corpus, families, stats):
         "记录 `arxiv_version` 与 `submitted_date` |",
         "| 未经原作者确认 | 全部条目 `author_endorsement: not-contacted` | "
         "不要以「某某证明了 X」的口气转述 |",
-        "| 撤回记录 | OpenAI 曾因符号错误撤回 3 篇、修订 14 篇 | "
-        "查 `note` 字段中的 withdrawn 记录 |",
+        "| 撤回记录 | OpenAI 上游仓库累计撤回 "
+        f"{stats['openai']['upstream_withdrawn']} 篇、修订 "
+        f"{stats['openai']['upstream_revised']} 篇；"
+        f"当前目录内的撤回标记为 {stats['openai']['catalogue_withdrawn']} 篇"
+        "（上游撤回的论文已从 `CONTENTS.md` 撤下，不在目录内） | "
+        "查上游各论文目录 README 的 `Withdrawal notice` / `## Version note` 段 |",
         "",
         "## 引用建议模板",
         "",
