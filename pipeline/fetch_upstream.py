@@ -173,8 +173,15 @@ def main():
                     choices=["trees", "metadata", "lean"])
     ap.add_argument("--limit", type=int, default=400)
     args = ap.parse_args()
-    {"trees": stage_trees, "metadata": stage_metadata,
-     "lean": stage_lean}[args.stage]()
+    # stage_lean takes the --limit bound; the other stages take none.
+    # Dispatching all three through one dict called it with no argument,
+    # which raised TypeError on --stage lean.
+    if args.stage == "lean":
+        stage_lean(args.limit)
+    elif args.stage == "trees":
+        stage_trees()
+    else:
+        stage_metadata()
     return 0
 
 

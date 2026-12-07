@@ -18,6 +18,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ARCHIVE = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦"))
@@ -143,13 +144,46 @@ def main():
     print(f"repo/ clone exit={res.returncode}")
     if res.returncode != 0:
         print(res.stderr.strip()[:300])
-    # 4. index snapshot
+    # 4. index + document snapshot, refreshed from the published repository.
+    #    Before this fix the loop copied ARCHIVE/index onto itself, so the
+    #    archive silently lagged behind every published commit: the CS
+    #    library and the AI library had to be copied in by hand.
     idx = ARCHIVE / "index"
     idx.mkdir(parents=True, exist_ok=True)
-    for name in ("corpus.jsonl", "families.jsonl", "stats.json", "subjects.csv"):
-        src = ARCHIVE / "index" / name
-        if src.exists() and not (idx / name).exists():
-            shutil.copy2(src, idx / name)
+    src_idx = repo_dst / "index"
+    if src_idx.is_dir():
+        for name in ("families.jsonl", "stats.json", "subjects.csv"):
+            s = src_idx / name
+            if s.exists():
+                shutil.copy2(s, idx / name)
+                print(f"index/{name}")
+        # the corpus is published gzipped; the archive keeps the plain file
+        gz = src_idx / "corpus.jsonl.gz"
+        if gz.exists():
+            import gzip
+            with gzip.open(gz, "rb") as fin, \
+                    (idx / "corpus.jsonl").open("wb") as fout:
+                shutil.copyfileobj(fin, fout)
+            print("index/corpus.jsonl (expanded from corpus.jsonl.gz)")
+        # downstream libraries: the CS computation library and the AI library
+        for sub in ("cs", "ai"):
+            d = src_idx / sub
+            if d.is_dir():
+                (idx / sub).mkdir(parents=True, exist_ok=True)
+                n = 0
+                for s in sorted(d.iterdir()):
+                    if s.is_file():
+                        shutil.copy2(s, idx / sub / s.name)
+                        n += 1
+                print(f"index/{sub}/ ({n} files)")
+    src_ed = repo_dst / "edifice"
+    if src_ed.is_dir():
+        ed = ARCHIVE / "edifice"
+        ed.mkdir(parents=True, exist_ok=True)
+        docs = sorted(src_ed.glob("*.md"))
+        for s in docs:
+            shutil.copy2(s, ed / s.name)
+        print(f"edifice/ ({len(docs)} docs)")
     # 5. manifest
     stats = json.loads((idx / "stats.json").read_text(encoding="utf-8"))
     # The authoritative manifest lives in the published repo (built by
@@ -163,12 +197,14 @@ def main():
     families_n = sum(1 for _ in
                      (idx / "families.jsonl").open(encoding="utf-8")) \
         if (idx / "families.jsonl").exists() else 0
-    edifice_n = len(list((REPO / "edifice").glob("*.md"))) \
-        if (REPO / "edifice").exists() else 0
+    edifice_n = len(list((ARCHIVE / "edifice").glob("*.md"))) \
+        if (ARCHIVE / "edifice").exists() else 0
+    lib_n = sum(len(list((idx / s).glob("*"))) if (idx / s).is_dir() else 0
+                for s in ("cs", "ai"))
     lines = [
         "# 数学大厦 · 本地归档清单",
         "",
-        "归档日期：2026-12-07　·　发布地址："
+        "归档日期：" + time.strftime("%Y-%m-%d") + "　·　发布地址："
         "https://github.com/a1580028209/math-edifice",
         "",
         "## 目录说明",
@@ -181,8 +217,9 @@ def main():
                      "openai/math 的元数据 blob 已落地）"),
         ("raw/upstream_manifest.json", "每个上游仓的 commit SHA 锚点"),
         ("index/", f"统一索引：{corpus_n:,} 条记录 + {families_n} 个结果族 + "
-                   "聚合统计"),
-        ("edifice/", f"大厦文档 {edifice_n} 篇（含计算机科学计算库四篇）"),
+                   f"聚合统计 + 计算库与 AI 知识库索引（{lib_n} 个文件）"),
+        ("edifice/", f"大厦文档 {edifice_n} 篇（含计算机科学计算库四篇、"
+                     "AI 知识库五篇）"),
         ("pipeline/", "可复现脚本（canonical 版 + 已废弃脚本的说明）"),
         ("repo/", "已发布 GitHub 仓的完整 clone（含历史）"),
     ]:
