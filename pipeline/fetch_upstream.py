@@ -82,6 +82,19 @@ def read_sparse_patterns(dest):
     return out
 
 
+def count_lean_files(dest):
+    """Number of .lean files physically present in the work tree.
+
+    Counts what is on disk, not what the index believes: a sparse
+    checkout that pruned the work tree also drops the index entries.
+    """
+    total = 0
+    for root, dirs, files in os.walk(dest):
+        dirs[:] = [d for d in dirs if d != ".git"]
+        total += sum(1 for f in files if f.endswith(".lean"))
+    return total
+
+
 def tree_paths(alias):
     """Full file list of a cloned repo, straight from the git tree."""
     out = run(["git", "ls-tree", "-r", "--name-only", "HEAD"],
@@ -202,13 +215,25 @@ def stage_lean(limit: int, git_dir=None, repos=None):
             if pat not in seen:
                 seen.add(pat)
                 patterns.append(pat)
+        before = count_lean_files(dest)
         t0 = time.time()
         res = run(["git", "sparse-checkout", "set", "--no-cone", "--stdin"],
                   cwd=dest, check=False,
                   stdin="\n".join(patterns) + "\n")
         run(["git", "checkout", "HEAD"], cwd=dest, check=False, timeout=3600)
-        log(f"OK   {alias}: +{len(picked)} lean files, {len(patterns)} sparse "
-            f"patterns in {time.time()-t0:.1f}s ({res.returncode})")
+        after = count_lean_files(dest)
+        # Guard against a silent regression: a re-run must never shrink the
+        # materialised set.  `sparse-checkout set` REPLACES the pattern
+        # list, so a wrong pattern set prunes the work tree — and because
+        # the clones are blobless, re-materialising those files needs the
+        # network again.  Fail loudly instead of carrying on.
+        if after < before:
+            raise RuntimeError(
+                f"{alias}: materialised Lean files shrank {before} -> {after} "
+                f"(sparse patterns: {patterns})")
+        log(f"OK   {alias}: {after} lean files on disk "
+            f"(+{after - before}, {len(patterns)} sparse patterns) "
+            f"in {time.time()-t0:.1f}s ({res.returncode})")
 
 
 def main():

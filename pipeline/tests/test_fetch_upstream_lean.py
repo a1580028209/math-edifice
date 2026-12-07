@@ -19,6 +19,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -97,6 +98,31 @@ class StageLeanCumulativeTest(unittest.TestCase):
         self.stage(5)
         self.assertTrue((self.repo / "README.md").exists(),
                         "metadata patterns must stay materialised")
+
+    def test_stage_fails_loudly_when_materialised_files_shrink(self):
+        """The self-check must abort the stage, not carry on silently.
+
+        Simulates the regression this guard exists for: the sparse pattern
+        list no longer covers the Lean sources that are already on disk, so
+        `sparse-checkout set` prunes them.
+        """
+        self.stage(self.N_LEAN)
+        self.assertEqual(len(self.lean_files()), self.N_LEAN)
+
+        # Drop every pattern that covers a Lean source, so the next `set`
+        # prunes the already-materialised files (the original bug).
+        with mock.patch.object(fetch_upstream, "read_sparse_patterns",
+                               return_value=list(fetch_upstream.METADATA_PATTERNS)):
+            with self.assertRaises(RuntimeError) as ctx:
+                self.stage(5)
+        self.assertIn("shrank", str(ctx.exception))
+
+    def test_guard_does_not_fire_on_a_normal_rerun(self):
+        """The same guard must stay quiet while the stage is behaving."""
+        self.stage(self.N_LEAN)
+        self.stage(5)
+        self.stage(self.N_LEAN)
+        self.assertEqual(len(self.lean_files()), self.N_LEAN)
 
 
 if __name__ == "__main__":
