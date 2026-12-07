@@ -13,6 +13,7 @@ Checks
   4. cs-corpus keys are unique
   5. algorithm specs point at existing README files
   6. trust tiers only use known values
+  7. every declaration entry is a Lean declaration name
 """
 from __future__ import annotations
 
@@ -22,6 +23,11 @@ import random
 import sys
 from collections import Counter
 from pathlib import Path
+
+# The shared Lean-name judgement; see `lean_names.py` next to this script.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lean_names import is_lean_declaration  # noqa: E402
 
 LIB = Path(os.environ.get("CS_LIBRARY_ROOT", r"E:\计算库"))
 INDEX = LIB / "index"
@@ -140,6 +146,21 @@ def main():
     if bad_trust:
         failures.append(f"unknown trust tiers: {bad_trust}")
 
+    # 7 - declarations really are Lean names.  A source file that slipped
+    #     into `declarations` would be indistinguishable from a theorem
+    #     for every consumer of the index, so the check is made here
+    #     rather than trusted to the extractor.
+    decl_checked = 0
+    bad_decl = 0
+    for a in algs:
+        for d in a.get("declarations") or []:
+            decl_checked += 1
+            if not is_lean_declaration(d):
+                bad_decl += 1
+                if bad_decl <= 5:
+                    failures.append(
+                        f"declaration is not a Lean name: {d!r}")
+
     print("=" * 64)
     print("  computation library verification")
     print("=" * 64)
@@ -153,6 +174,8 @@ def main():
     print(f"  line out of range   {bad_line:>8,}")
     print(f"  raw not found       {raw_absent:>8,}")
     print(f"  bad algorithm src   {bad_algo_src:>8,}")
+    print(f"  declarations checked {decl_checked:>8,}")
+    print(f"  bad declarations    {bad_decl:>8,}")
     print("-" * 64)
     if failures:
         print(f"  FAIL: {len(failures)} problem(s)")

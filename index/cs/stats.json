@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T21:36:53",
+  "generated_at": "2026-12-08T01:27:50",
   "scope": {
     "cs_papers": 7631,
     "tcs_math_papers": 2389,
@@ -58,8 +58,8 @@
     }
   },
   "algorithms": {
-    "specs": 10596,
-    "papers": 3925
+    "specs": 10595,
+    "papers": 3924
   },
   "lean": {
     "files_on_disk": 480611

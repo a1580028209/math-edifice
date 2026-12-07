@@ -22,6 +22,18 @@ from pathlib import Path
 
 import yaml
 
+# The judgement "is this token a Lean declaration?" is shared with the
+# computation library and the AI knowledge library, so that the three
+# builders cannot drift apart again.  It lives in `lean_names.py`, next
+# to this script.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lean_names import (  # noqa: E402
+    FILE_SUFFIXES,
+    LEAN_IDENT_RE,
+    is_lean_declaration,
+)
+
 ARCHIVE = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦"))
 GIT_DIR = ARCHIVE / "raw" / "git"
 INDEX = ARCHIVE / "index"
@@ -156,48 +168,11 @@ TABLE_HINT_A = ("module", "file", "section", "result", "source", "item")
 TABLE_HINT_B = ("declaration", "contents", "summary", "formalized", "lemma",
                 "theorem", "statement", "coverage", "correspondence")
 
-# The shape of a Lean declaration name: dot-separated segments, each starting
-# with a letter or an underscore and continuing with letters, digits, `_`,
-# `'` (prime), `!` or `?`.
-#
-# The pattern is Unicode-aware on purpose.  Lean accepts Greek letters and
-# subscripts, and this corpus really contains such names (`K₀_nonneg`,
-# `biInfΩ`, `array_set!_getElem!_eq`, `getElem?_pair_F1_struct`).  Measured
-# against 137,769 declaration names harvested from the 480,611 Lean files in
-# the archive, an ASCII-only pattern rejects 869 of them — real Lean names
-# that would silently vanish from the index.
-LEAN_IDENT_RE = re.compile(r"^[^\W\d][\w'!?]*(\.[^\W\d][\w'!?]*)*$", re.UNICODE)
-
-# File extensions that show up in the upstream tables.  They are matched
-# case-sensitively on purpose: `main.tex` is a file, `pY` is a Lean name.
-FILE_SUFFIXES = {"lean", "md", "markdown", "tex", "toml", "yaml", "yml",
-                  "json", "csv", "py", "txt", "pdf", "rst", "html", "xml",
-                  "bib", "v1", "v2", "v3"}
-
-
-def is_lean_declaration(token: str) -> bool:
-    """True when `token` names a Lean declaration.
-
-    Three guards on top of the shape test:
-
-    * a token containing `/` is a path, not a name;
-    * a token whose last segment is a known file extension is a source file,
-      not a name.  Without this guard `Defs.lean` and `main.tex` pass the
-      shape test, because `.lean` / `.tex` happen to be well-formed
-      dot-separated pairs of identifiers — and the upstream READMEs use
-      104,308 file names as module references and 3,962 more inside the
-      declaration column;
-    * `Papers.<namespace>` with a single dot is the paper's Lean namespace
-      root, i.e. a module, not a declaration.
-    """
-    if "/" in token:
-        return False
-    segs = token.split(".")
-    if segs[-1] in FILE_SUFFIXES:
-        return False
-    if len(segs) == 2 and segs[0] == "Papers":
-        return False
-    return bool(LEAN_IDENT_RE.match(token))
+# `LEAN_IDENT_RE`, `FILE_SUFFIXES` and `is_lean_declaration` come from
+# `lean_names.py` (imported at the top of this file): the corpus README
+# tables, the computation library's algorithm tables and the AI library's
+# knowledge units all ask the same question -- "is this token a Lean
+# declaration?" -- and they must answer it the same way.
 
 
 def parse_readme(text):

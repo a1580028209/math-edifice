@@ -51,6 +51,13 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+# Shared with the corpus builder and the AI knowledge library: what
+# counts as a Lean declaration name.  See `lean_names.py` next to this
+# script.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lean_names import is_lean_declaration  # noqa: E402
+
 ARCHIVE = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦"))
 GIT_DIR = ARCHIVE / "raw" / "git"
 CORPUS = ARCHIVE / "index" / "corpus.jsonl"
@@ -390,7 +397,9 @@ def parse_spec_tables(text: str):
         | §3 Algorithm 1 ... | `Papers/.../Foo.lean` | `Papers....bar`, ... |
 
     The first cell is the paper item (often carrying the complexity), the
-    second the Lean module, the rest the declarations.
+    second the Lean module, the rest the declarations.  Which backticked
+    token is a declaration is decided by the shared judgement in
+    `lean_names.py`, the same one the corpus builder uses.
     """
     rows = []
     lines = text.splitlines()
@@ -415,12 +424,16 @@ def parse_spec_tables(text: str):
         decls = []
         for c in cells:
             for tok in re.findall(r"`([^`]+)`", c):
-                if tok.endswith(".lean") or "/" in tok or tok.startswith("Papers."):
-                    if module is None and (tok.endswith(".lean") or "/" in tok):
-                        module = tok
-                    else:
-                        decls.append(tok)
-                elif re.match(r"^[A-Za-z_][\w'.]*$", tok):
+                # The first `*.lean` / path token of the row is the
+                # Lean module.  Every other backticked token is a
+                # declaration only if the shared judgement says so:
+                # `main.tex` and `Defs.lean` are source files, and
+                # `Papers.<ns>` is the namespace root, not a name.
+                is_module_ref = tok.endswith(".lean") or "/" in tok
+                if is_module_ref and module is None:
+                    module = tok
+                    continue
+                if is_lean_declaration(tok):
                     decls.append(tok)
         item = strip_md(cells[0])
         notes = strip_md(cells[-1]) if len(cells) > 2 else ""

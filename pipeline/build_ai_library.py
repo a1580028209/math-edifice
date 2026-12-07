@@ -58,6 +58,12 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+# The "is this a source file?" half of the shared Lean-name judgement;
+# see `lean_names.py` next to this script.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lean_names import is_source_file  # noqa: E402
+
 ARCHIVE = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦"))
 GIT_DIR = ARCHIVE / "raw" / "git"
 CORPUS = ARCHIVE / "index" / "corpus.jsonl"
@@ -209,8 +215,6 @@ PAPERS_NS_RE = re.compile(r"Papers\.[A-Za-z_][A-Za-z0-9_'.]*")
 CODE_SPAN_RE = re.compile(r"`([^`\n]{1,240})`")
 LEAN_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*")
 CAMEL_RE = re.compile(r"^[a-z][a-z0-9]*[A-Z]")
-FILE_SUFFIXES = {"lean", "md", "markdown", "tex", "toml", "yaml", "yml",
-                  "json", "csv", "py", "txt", "pdf", "v1", "v2", "v3"}
 
 # bold label -> role.  Matched on keywords, because the upstream label
 # vocabulary is not stable across papers.
@@ -455,13 +459,19 @@ def _is_lean_decl(tok: str) -> bool:
     module files (`DivisionProperties.lean`), source files
     (`3_inverse_problem.tex:169`) and arXiv ids (`arXiv:2506.15535v1`).
     Only the first two are declarations.
+
+    The file/path judgement is the shared one (`lean_names.is_source_file`):
+    a token with a `/` in it, or with a known file extension, is a source
+    reference rather than a name.  The shape and the single-word naming
+    rule stay local, because this builder reads prose code spans, where a
+    bare `n` or `k` is a variable and not a declaration.
     """
     tok = tok.strip()
     if not tok or not LEAN_NAME_RE.fullmatch(tok):
         return False
-    segs = tok.split(".")
-    if segs[-1].lower() in FILE_SUFFIXES:
+    if is_source_file(tok):
         return False
+    segs = tok.split(".")
     if len(segs) >= 2:
         return True
     name = segs[0]
