@@ -13,6 +13,8 @@ from pathlib import Path
 ARCHIVE = Path(os.environ.get("MATH_EDIFICE_ARCHIVE", r"E:\数学大厦"))
 GIT_DIR = ARCHIVE / "raw" / "git"
 REPO = Path(__file__).resolve().parent.parent
+CS_LIBRARY_ROOT = Path(os.environ.get("CS_LIBRARY_ROOT", r"E:\计算库"))
+AI_LIBRARY_ROOT = Path(os.environ.get("AI_LIBRARY_ROOT", r"E:\AI知识库"))
 UPSTREAM_MAP = {
     "paperlib": "google-deepmind/formal-papers",
     "openai-math": "openai/math",
@@ -83,10 +85,47 @@ def shard_corpus(src: Path, out_dir: Path):
     return counts
 
 
+def sync_downstream_docs(archive=None, cs_root=None, ai_root=None):
+    """Copy the downstream libraries' documents into the archive's edifice.
+
+    The CS computation library (docs 06-09) and the AI knowledge library
+    (docs 10-14) are built in their own trees; `edifice/` is the one place
+    where all fifteen documents meet.  Previously the archive only ever saw
+    the copies that were made by hand, so every rebuild of a downstream
+    library silently left the archive -- and with it the published
+    repository -- behind.  Syncing here closes that loop: downstream library
+    -> archive -> published repository, in that order.
+
+    The downstream copy always wins: it is the newer, authoritative one.
+    """
+    archive = Path(archive) if archive is not None else ARCHIVE
+    cs_root = Path(cs_root) if cs_root is not None else CS_LIBRARY_ROOT
+    ai_root = Path(ai_root) if ai_root is not None else AI_LIBRARY_ROOT
+    ed = archive / "edifice"
+    ed.mkdir(parents=True, exist_ok=True)
+    copied = []
+    for root in (cs_root, ai_root):
+        docs = root / "docs"
+        if not docs.is_dir():
+            print(f"downstream docs: {root} has no docs/ -- skipped")
+            continue
+        for src in sorted(docs.glob("*.md")):
+            shutil.copy2(src, ed / src.name)
+            copied.append(src.name)
+            print(f"edifice/{src.name} <- {src}")
+    return copied
+
+
 def main():
     (REPO / "index").mkdir(exist_ok=True)
     (REPO / "edifice").mkdir(exist_ok=True)
     (REPO / "upstream").mkdir(exist_ok=True)
+
+    # 0. downstream libraries first: their documents are the authoritative
+    #    copy of docs 06-14 and must land in the archive before the archive
+    #    is published, otherwise the repository keeps shipping stale ones.
+    copied = sync_downstream_docs()
+    print(f"downstream docs synced: {len(copied)}")
 
     for name in ("families.jsonl", "stats.json", "subjects.csv"):
         src = ARCHIVE / "index" / name

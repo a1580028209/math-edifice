@@ -13,7 +13,7 @@
 | DeepMind Formal Papers 形式化成果 | **24,223** 篇 |
 | ↳ 标记 `Refuted Key Results` | 861 篇 |
 | ↳ 依赖 Lean 标准三公理之外的额外公理 | 34 篇 |
-| ↳ 从论文 README 抽取的 Lean 声明映射 | **1,351,143** 条 |
+| ↳ 从论文 README 抽取的 Lean 声明映射 | **1,125,418** 条 |
 | OpenAI 稿件 | **736** 篇 / **376** 个结果族 |
 | ↳ 主结果已附 Lean 证明 | 185 篇 |
 | PaperLib 共享库 Lean 模块 | **84,018** 个 |
@@ -109,6 +109,7 @@ pipeline/                全流程可复现脚本
 | `refuted_key_results` | 该篇是否标记了「关键结论被推翻」章节 |
 | `modules` / `declarations` / `overview` | 从论文 README 抽出的模块、Lean 声明名、核心结论条目 |
 | `declarations` 中的标识符 | 可直接在对应 Lean 包里 `grep` 定位 |
+| `source_refs` | 同一张表里**不是**声明的条目（`main.tex:166-226`、`(c1)`、`20`、`Θ'` 等原文行号引用、纯数字、LaTeX），原样保留以便回查 |
 | `upstream` | 回到上游仓的链接（Apache-2.0 / CC-BY） |
 | `lean_formalized` / `note` / `withdrawn` | 仅 OpenAI 语料：是否形式化、版本备注、是否撤回 |
 

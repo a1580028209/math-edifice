@@ -134,7 +134,7 @@ def doc_00(corpus, families, stats):
         f"| OpenAI 主结果已附 Lean 证明 | {stats['openai']['lean_formalized']:,} 篇 |",
         f"| PaperLib 共享库 Lean 模块 | {pl['lean_files_total']:,} 个 |",
         f"| 从论文 README 抽取的 Lean 声明 | "
-        f"{sum(c.get('decl_count', 0) for c in dm):,} 条 |",
+        f"{stats['deepmind']['declarations_total']:,} 条 |",
         "",
         "## 两批语料的性质差异（决定了怎么用）",
         "",
@@ -420,7 +420,7 @@ def doc_04(corpus, families, stats):
         "它是为 28,000 篇论文预建的背景理论，新算法要用的定理大概率已在其中 |",
         f"| 形式化元数据 | {stats['deepmind']['works']:,} 份 `formalization.yaml` | "
         "每篇都记录了公理依赖、sorry 数、模型来源、原文差异备注 |",
-        f"| 定理映射表 | {sum(c.get('decl_count', 0) for c in dm):,} 条声明 ↔ 原文小节 | "
+        f"| 定理映射表 | {stats['deepmind']['declarations_total']:,} 条声明 ↔ 原文小节 | "
         "可以从「我要的算法引理」反查它在哪篇论文的哪一节被形式化 |",
         "",
         "## 一条实操建议",

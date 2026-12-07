@@ -1,7 +1,9 @@
 {
-  "generated_at": "2026-12-07T10:00:58",
+  "generated_at": "2026-12-07T21:33:23",
   "deepmind": {
     "works": 24223,
+    "declarations_total": 1125418,
+    "source_refs_total": 277889,
     "refuted_key_results": 861,
     "with_extra_axioms": 34,
     "by_subject": {

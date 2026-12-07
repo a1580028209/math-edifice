@@ -156,6 +156,49 @@ TABLE_HINT_A = ("module", "file", "section", "result", "source", "item")
 TABLE_HINT_B = ("declaration", "contents", "summary", "formalized", "lemma",
                 "theorem", "statement", "coverage", "correspondence")
 
+# The shape of a Lean declaration name: dot-separated segments, each starting
+# with a letter or an underscore and continuing with letters, digits, `_`,
+# `'` (prime), `!` or `?`.
+#
+# The pattern is Unicode-aware on purpose.  Lean accepts Greek letters and
+# subscripts, and this corpus really contains such names (`K₀_nonneg`,
+# `biInfΩ`, `array_set!_getElem!_eq`, `getElem?_pair_F1_struct`).  Measured
+# against 137,769 declaration names harvested from the 480,611 Lean files in
+# the archive, an ASCII-only pattern rejects 869 of them — real Lean names
+# that would silently vanish from the index.
+LEAN_IDENT_RE = re.compile(r"^[^\W\d][\w'!?]*(\.[^\W\d][\w'!?]*)*$", re.UNICODE)
+
+# File extensions that show up in the upstream tables.  They are matched
+# case-sensitively on purpose: `main.tex` is a file, `pY` is a Lean name.
+FILE_SUFFIXES = {"lean", "md", "markdown", "tex", "toml", "yaml", "yml",
+                  "json", "csv", "py", "txt", "pdf", "rst", "html", "xml",
+                  "bib", "v1", "v2", "v3"}
+
+
+def is_lean_declaration(token: str) -> bool:
+    """True when `token` names a Lean declaration.
+
+    Three guards on top of the shape test:
+
+    * a token containing `/` is a path, not a name;
+    * a token whose last segment is a known file extension is a source file,
+      not a name.  Without this guard `Defs.lean` and `main.tex` pass the
+      shape test, because `.lean` / `.tex` happen to be well-formed
+      dot-separated pairs of identifiers — and the upstream READMEs use
+      104,308 file names as module references and 3,962 more inside the
+      declaration column;
+    * `Papers.<namespace>` with a single dot is the paper's Lean namespace
+      root, i.e. a module, not a declaration.
+    """
+    if "/" in token:
+        return False
+    segs = token.split(".")
+    if segs[-1] in FILE_SUFFIXES:
+        return False
+    if len(segs) == 2 and segs[0] == "Papers":
+        return False
+    return bool(LEAN_IDENT_RE.match(token))
+
 
 def parse_readme(text):
     """Extract the formalisation table (paper item -> module -> declarations)
@@ -166,8 +209,14 @@ def parse_readme(text):
     theorem chain possible for the whole corpus instead of a sample.
     README table headers vary a lot across papers, so the header is detected
     by vocabulary rather than by an exact column layout.
+
+    The table cell of a paper section carries backticked *source references*
+    (`main.tex:166-226`, `(c1)`, `20`, `Θ'`), not declarations.  They used to
+    be pooled with the Lean names, so the published "declaration mapping"
+    count was inflated by ~20%.  They are now split off into `source_refs`
+    and kept verbatim, so no information is lost.
     """
-    modules, decls, overview = [], [], []
+    modules, decls, source_refs, overview = [], [], [], []
     in_table = False
     for line in text.splitlines():
         s = line.strip()
@@ -185,22 +234,26 @@ def parse_readme(text):
                 continue
             tokens = re.findall(r"`([^`]+)`", s)
             row_mod = None
-            row_decls = []
+            row_rest = []
             for t in tokens:
-                if t.endswith(".lean") or "/" in t or t.startswith("Papers."):
-                    if row_mod is None:
-                        row_mod = t
-                else:
-                    row_decls.append(t)
+                if (t.endswith(".lean") or "/" in t or t.startswith("Papers.")) \
+                        and row_mod is None:
+                    row_mod = t
+                    continue
+                row_rest.append(t)
             if row_mod:
                 modules.append(row_mod)
-            decls.extend(row_decls)
+            for t in row_rest:
+                if is_lean_declaration(t):
+                    decls.append(t)
+                else:
+                    source_refs.append(t)
             continue
         in_table = False
         m = re.match(r"^\d+\.\s+\*\*(.+?)\*\*", s)
         if m:
             overview.append(m.group(1).strip())
-    return modules, decls, overview
+    return modules, decls, source_refs, overview
 
 
 def read_one(rel, alias):
@@ -237,6 +290,7 @@ def read_one(rel, alias):
     notes_head = ""
     modules = []
     decls = []
+    source_refs = []
     overview = []
     readme = ypath.parent / "README.md"
     if readme.exists():
@@ -244,7 +298,7 @@ def read_one(rel, alias):
         refuted = "Refuted Key Results" in text
         head = [h.strip("# ").strip() for h in text.strip().splitlines()[:6]]
         notes_head = " / ".join(h for h in head if h)[:400]
-        modules, decls, overview = parse_readme(text)
+        modules, decls, source_refs, overview = parse_readme(text)
 
     paperlib_rev = ""
     lakefile = ypath.parent / "lakefile.toml"
@@ -284,6 +338,7 @@ def read_one(rel, alias):
         "notes_head": notes_head,
         "modules": modules,
         "declarations": decls,
+        "source_refs": source_refs,
         "overview": overview,
         "decl_count": len(decls),
         "upstream": "https://github.com/google-deepmind/"
@@ -484,6 +539,9 @@ def main():
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "deepmind": {
             "works": len(dm_all),
+            "declarations_total": sum(c.get("decl_count", 0) for c in dm_all),
+            "source_refs_total": sum(len(c.get("source_refs") or [])
+                                     for c in dm_all),
             "refuted_key_results": sum(1 for c in dm_all
                                        if c.get("refuted_key_results")),
             "with_extra_axioms": sum(
